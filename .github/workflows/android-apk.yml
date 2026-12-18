@@ -1,0 +1,33 @@
+name: Build Standalone Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain (aarch64-linux-android)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Run Rust unit tests
+        run: cargo test --no-default-features
+
+      - name: Build & sign standalone Android APK
+        run: |
+          chmod +x android/build-apk.sh
+          bash android/build-apk.sh
+
+      - name: Upload installable Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: openfrond-android-arm64-apk
+          path: openfrond-android-arm64.apk
+          retention-days: 30
