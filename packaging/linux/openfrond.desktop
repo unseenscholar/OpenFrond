@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=OpenFrond
+GenericName=WYSIWYG LaTeX Studio
+Comment=Single-executable zero-dependency WYSIWYG LaTeX Studio in Rust
+Exec=openfrond %F
+Icon=openfrond
+Terminal=false
+Type=Application
+Categories=Office;Publishing;TextEditor;Science;
+MimeType=text/x-tex;application/x-tex;
+StartupWMClass=openfrond

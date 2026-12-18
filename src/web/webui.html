@@ -1,0 +1,2875 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="/manifest.json">
+<title>OpenFrond Studio 2.0</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #e2e8f0;
+    --rail: #0f172a;
+    --rail-fg: #94a3b8;
+    --rail-active: #ffffff;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --fg: #0f172a;
+    --fg-muted: #64748b;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-soft: #eef2ff;
+    --accent-fg: #ffffff;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --err: #dc2626;
+    --err-soft: #fef2f2;
+    --code-bg: #ffffff;
+    --gutter-bg: #f8fafc;
+    --gutter-fg: #94a3b8;
+    --preview-bg: #cbd5e1;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.10);
+    --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.18);
+    --tok-cmd: #4f46e5;
+    --tok-env: #9333ea;
+    --tok-math: #059669;
+    --tok-comment: #94a3b8;
+    --tok-brace: #b45309;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --surface-3: #334155;
+    --rail: #090d16;
+    --rail-fg: #64748b;
+    --rail-active: #f8fafc;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --fg: #f1f5f9;
+    --fg-muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --accent-soft: rgba(99, 102, 241, 0.16);
+    --accent-fg: #ffffff;
+    --ok: #10b981;
+    --ok-soft: rgba(16, 185, 129, 0.14);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --err: #f87171;
+    --err-soft: rgba(248, 113, 113, 0.14);
+    --code-bg: #0f172a;
+    --gutter-bg: #0b1120;
+    --gutter-fg: #475569;
+    --preview-bg: #1e293b;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+    --tok-cmd: #818cf8;
+    --tok-env: #c084fc;
+    --tok-math: #34d399;
+    --tok-comment: #64748b;
+    --tok-brace: #fbbf24;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Top Header Bar ── */
+  header {
+    height: 48px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 30;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+    user-select: none;
+  }
+  .brand-mark {
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+  }
+  .file-pill {
+    font-size: 12px;
+    color: var(--fg-muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 999px;
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .seg-group {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--fg-muted);
+    padding: 4px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .seg-btn:hover { color: var(--fg); }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--fg);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-icon {
+    padding: 5px 7px;
+    justify-content: center;
+  }
+  .btn-sm { padding: 3px 8px; font-size: 11.5px; border-radius: 6px; }
+  .kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--fg-muted);
+  }
+  .spacer { flex: 1; }
+  select, input[type="text"], input[type="search"], textarea {
+    background: var(--surface);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12.5px;
+  }
+  select { padding: 5px 8px; cursor: pointer; }
+  select:focus, input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+
+  /* ── Main 3-Pane Shell ── */
+  .shell {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+  }
+
+  /* Activity Rail */
+  .rail {
+    width: 46px;
+    background: var(--rail);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0;
+    gap: 6px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .rail-btn {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--rail-fg);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.14s ease;
+  }
+  .rail-btn:hover { color: var(--rail-active); background: rgba(255,255,255,0.08); }
+  .rail-btn.active {
+    color: var(--rail-active);
+    background: var(--accent);
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+  }
+  .rail-badge {
+    position: absolute;
+    top: 2px; right: 2px;
+    min-width: 14px; height: 14px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    display: none;
+    place-items: center;
+    padding: 0 3px;
+  }
+
+  /* Sidebar Panel */
+  .sidebar {
+    width: 276px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex-shrink: 0;
+    transition: width 0.16s ease;
+  }
+  .sidebar.collapsed { width: 0; border-right: none; overflow: hidden; }
+  .sb-head {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--fg-muted);
+  }
+  .sb-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sb-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--fg-muted);
+    margin: 4px 0 2px;
+  }
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--fg);
+    border: 1px solid transparent;
+    transition: all 0.12s ease;
+  }
+  .list-item:hover { background: var(--surface-2); border-color: var(--border); }
+  .list-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; border-color: rgba(79,70,229,0.22); }
+  .pill-tag {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--fg-muted);
+    font-weight: 600;
+  }
+
+  /* Symbol Grid */
+  .cat-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cat-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--fg-muted);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .cat-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .sym-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .sym-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--fg);
+    border-radius: 7px;
+    padding: 7px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: all 0.12s ease;
+  }
+  .sym-btn:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+  .sym-glyph { font-size: 16px; line-height: 1.1; }
+  .sym-code { font-size: 9px; color: var(--fg-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, monospace; }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .stat-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .stat-val { font-size: 16px; font-weight: 700; color: var(--fg); }
+  .stat-lbl { font-size: 10.5px; color: var(--fg-muted); }
+
+  /* Cards inside sidebar (comments, snapshots, bib) */
+  .mini-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .mini-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+  .mini-card.resolved { opacity: 0.58; }
+
+  /* ── Workspace (Editor + Resizer + Preview) ── */
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+  }
+  .editor-pane {
+    width: 50%;
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    min-height: 0;
+  }
+  .resizer {
+    width: 5px;
+    background: var(--border);
+    cursor: col-resize;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .resizer:hover, .resizer.dragging { background: var(--accent); }
+  .preview-pane {
+    flex: 1;
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+    background: var(--preview-bg);
+    min-height: 0;
+  }
+
+  /* Editor Formatting Toolbar */
+  .ed-toolbar {
+    padding: 6px 10px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .tb-sep { width: 1px; height: 18px; background: var(--border-strong); margin: 0 3px; }
+  .tb-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--fg);
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tb-btn:hover { background: var(--surface); border-color: var(--border); }
+  .tb-btn.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(79,70,229,0.25); }
+
+  /* Rich Code Editor with Line Numbers + Syntax Highlighting */
+  .code-shell {
+    flex: 1;
+    display: flex;
+    position: relative;
+    min-height: 0;
+    background: var(--code-bg);
+    overflow: hidden;
+  }
+  .gutter {
+    width: 46px;
+    background: var(--gutter-bg);
+    border-right: 1px solid var(--border);
+    color: var(--gutter-fg);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    padding: 12px 8px 12px 4px;
+    text-align: right;
+    overflow: hidden;
+    user-select: none;
+    flex-shrink: 0;
+    white-space: pre;
+  }
+  .code-stage {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .code-highlight, #codeEditor {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 12px 14px;
+    border: none;
+    border-radius: 0;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    tab-size: 2;
+    white-space: pre;
+    overflow: auto;
+    word-wrap: normal;
+  }
+  .code-highlight {
+    pointer-events: none;
+    color: var(--fg);
+    background: transparent;
+    z-index: 1;
+  }
+  #codeEditor {
+    background: transparent;
+    color: transparent;
+    caret-color: var(--accent);
+    resize: none;
+    z-index: 2;
+  }
+  #codeEditor:focus { box-shadow: none; }
+  .tok-cmd { color: var(--tok-cmd); font-weight: 600; }
+  .tok-env { color: var(--tok-env); font-weight: 600; }
+  .tok-math { color: var(--tok-math); }
+  .tok-comment { color: var(--tok-comment); font-style: italic; }
+  .tok-brace { color: var(--tok-brace); }
+
+  /* Autocomplete Popup */
+  .ac-popup {
+    position: absolute;
+    z-index: 40;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    box-shadow: var(--shadow-lg);
+    min-width: 220px;
+    max-width: 320px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 4px;
+    display: none;
+  }
+  .ac-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    gap: 10px;
+  }
+  .ac-item.active, .ac-item:hover { background: var(--accent-soft); color: var(--accent); }
+  .ac-label { font-family: ui-monospace, monospace; font-weight: 600; }
+  .ac-kind { font-size: 10px; color: var(--fg-muted); }
+
+  /* Visual WYSIWYG Editor */
+  #visualWrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--bg);
+  }
+  .block-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s;
+  }
+  .block-card:hover { border-color: var(--border-strong); }
+  .block-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--fg-muted);
+  }
+  .block-actions { display: flex; gap: 4px; }
+  .block-card input[type="text"], .block-card textarea {
+    width: 100%;
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .fig-toolbar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 8px; }
+  .fig-canvas {
+    width: 100%;
+    max-width: 580px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: #ffffff;
+    touch-action: none;
+    display: block;
+    cursor: crosshair;
+  }
+  .tbl-grid { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .tbl-grid th, .tbl-grid td { border: 1px solid var(--border); padding: 3px; }
+  .tbl-grid input { width: 100%; border: none; background: transparent; padding: 4px 6px; font-size: 12.5px; color: var(--fg); }
+  .tbl-grid th input { font-weight: 700; background: var(--surface-2); }
+
+  /* Preview Pane */
+  .preview-bar {
+    padding: 6px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  #previewCanvas {
+    flex: 1;
+    overflow: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+  .page-sheet {
+    background: #ffffff;
+    box-shadow: var(--shadow-md);
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* Diagnostics Drawer */
+  .diag-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .diag-list {
+    max-height: 150px;
+    overflow-y: auto;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .diag-list.open { display: block; }
+  .diag-row {
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .diag-row:hover { background: var(--accent-soft); }
+  .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
+  .dot-err { width: 8px; height: 8px; border-radius: 50%; background: var(--err); display: inline-block; }
+  .dot-warn { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: inline-block; }
+
+  /* Diff Viewer */
+  .diff-box {
+    font-family: ui-monospace, monospace;
+    font-size: 11.5px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    max-height: 220px;
+    overflow: auto;
+    padding: 6px;
+  }
+  .diff-add { background: rgba(16, 185, 129, 0.16); color: var(--ok); padding: 1px 4px; white-space: pre; }
+  .diff-del { background: rgba(239, 68, 68, 0.16); color: var(--err); padding: 1px 4px; white-space: pre; }
+  .diff-eq { color: var(--fg-muted); padding: 1px 4px; white-space: pre; }
+
+  /* Command Palette Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 10vh;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .cmd-modal {
+    width: min(560px, 92vw);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .cmd-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    background: transparent;
+    color: var(--fg);
+  }
+  .cmd-input:focus { box-shadow: none; }
+  .cmd-list { max-height: 320px; overflow-y: auto; padding: 6px; }
+  .cmd-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .cmd-row.active, .cmd-row:hover { background: var(--accent-soft); color: var(--accent); }
+
+  /* Mobile / Termux Tabs */
+  .mobile-bar {
+    display: none;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  @media (max-width: 860px) {
+    .mobile-bar { display: flex; }
+    .resizer { display: none; }
+    .editor-pane, .preview-pane { width: 100% !important; min-width: 0; }
+    .mobile-hidden { display: none !important; }
+    .sidebar {
+      position: fixed;
+      left: 46px;
+      top: 48px;
+      bottom: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-lg);
+    }
+    .hide-sm { display: none !important; }
+  }
+
+  [data-theme="amoled"] {
+    --bg: #000000; --surface: #050505; --surface-2: #0f0f12; --surface-3: #1e1e24;
+    --rail: #000000; --rail-fg: #6b7280; --rail-active: #ffffff;
+    --border: #1a1a22; --border-strong: #2d2d38; --fg: #f8fafc; --fg-muted: #9ca3af;
+    --code-bg: #000000; --gutter-bg: #000000; --gutter-fg: #4b5563; --preview-bg: #0a0a0d;
+    --tok-cmd: #818cf8; --tok-env: #c084fc; --tok-math: #34d399; --tok-comment: #6b7280; --tok-brace: #fbbf24;
+  }
+  [data-theme="eink"] {
+    --bg: #ffffff; --surface: #ffffff; --surface-2: #ffffff; --surface-3: #e5e5e5;
+    --rail: #ffffff; --rail-fg: #000000; --rail-active: #ffffff;
+    --border: #000000; --border-strong: #000000; --fg: #000000; --fg-muted: #222222;
+    --accent: #000000; --accent-hover: #222222; --accent-soft: #e5e5e5;
+    --code-bg: #ffffff; --gutter-bg: #ffffff; --gutter-fg: #000000; --preview-bg: #f0f0f0;
+    --shadow-sm: none; --shadow-md: none; --shadow-lg: none;
+    --tok-cmd: #000000; --tok-env: #000000; --tok-math: #000000; --tok-comment: #444444; --tok-brace: #000000;
+  }
+  [data-theme="nord"] {
+    --bg: #2e3440; --surface: #3b4252; --surface-2: #434c5e; --surface-3: #4c566a;
+    --rail: #242933; --rail-fg: #81a1c1; --rail-active: #eceff4;
+    --border: #434c5e; --border-strong: #4c566a; --fg: #eceff4; --fg-muted: #d8dee9;
+    --accent: #88c0d0; --accent-hover: #8fbcbb; --accent-soft: rgba(136,192,208,0.16);
+    --code-bg: #2e3440; --gutter-bg: #292e39; --gutter-fg: #616e88; --preview-bg: #242933;
+    --tok-cmd: #88c0d0; --tok-env: #b48ead; --tok-math: #a3be8c; --tok-comment: #616e88; --tok-brace: #ebcb8b;
+  }
+  [data-theme="gruvbox"] {
+    --bg: #282828; --surface: #32302f; --surface-2: #3c3836; --surface-3: #504945;
+    --rail: #1d2021; --rail-fg: #a89984; --rail-active: #fbf1c7;
+    --border: #504945; --border-strong: #665c54; --fg: #ebdbb2; --fg-muted: #bdae93;
+    --accent: #d79921; --accent-hover: #fabd2f; --accent-soft: rgba(215,153,33,0.18);
+    --code-bg: #282828; --gutter-bg: #1d2021; --gutter-fg: #7c6f64; --preview-bg: #1d2021;
+    --tok-cmd: #83a598; --tok-env: #d3869b; --tok-math: #b8bb26; --tok-comment: #928374; --tok-brace: #fabd2f;
+  }
+  [data-theme="solarized"] {
+    --bg: #002b36; --surface: #073642; --surface-2: #0a404e; --surface-3: #145364;
+    --rail: #00212b; --rail-fg: #839496; --rail-active: #fdf6e3;
+    --border: #124957; --border-strong: #266070; --fg: #eee8d5; --fg-muted: #93a1a1;
+    --accent: #268bd2; --accent-hover: #2aa198; --accent-soft: rgba(38,139,210,0.2);
+    --code-bg: #002b36; --gutter-bg: #00212b; --gutter-fg: #586e75; --preview-bg: #001f27;
+    --tok-cmd: #268bd2; --tok-env: #6c71c4; --tok-math: #859900; --tok-comment: #586e75; --tok-brace: #b58900;
+  }
+  [data-theme="catppuccin"] {
+    --bg: #1e1e2e; --surface: #181825; --surface-2: #313244; --surface-3: #45475a;
+    --rail: #11111b; --rail-fg: #a6adc8; --rail-active: #cdd6f4;
+    --border: #313244; --border-strong: #45475a; --fg: #cdd6f4; --fg-muted: #a6adc8;
+    --accent: #cba6f7; --accent-hover: #b4befe; --accent-soft: rgba(203,166,247,0.16);
+    --code-bg: #1e1e2e; --gutter-bg: #181825; --gutter-fg: #6c7086; --preview-bg: #11111b;
+    --tok-cmd: #89b4fa; --tok-env: #cba6f7; --tok-math: #a6e3a1; --tok-comment: #6c7086; --tok-brace: #f9e2af;
+  }
+  .workspace.swapped { flex-direction: row-reverse; }
+  .paper-sepia .page-sheet { background: #f8f1e3 !important; }
+  .paper-softgray .page-sheet { background: #eef1f5 !important; }
+  .banner-bar {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 6px 12px; background: var(--accent-soft); border-bottom: 1px solid var(--border);
+    font-size: 12px; color: var(--fg);
+  }
+  .banner-bar.open { display: flex; }
+  .math-tray {
+    display: none; gap: 4px; flex-wrap: wrap; padding: 5px 10px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .math-tray.open { display: flex; }
+  .mobile-kbd-row {
+    display: flex; gap: 4px; overflow-x: auto; padding: 5px 8px;
+    background: var(--surface-2); border-top: 1px solid var(--border);
+    flex-shrink: 0; -webkit-overflow-scrolling: touch;
+  }
+  .mobile-kbd-row.hidden { display: none; }
+  .mk-key {
+    min-width: 34px; height: 30px; padding: 0 8px; border-radius: 6px;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg);
+    font-family: ui-monospace, monospace; font-size: 13px; font-weight: 600;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .mk-key:active { background: var(--accent); color: #fff; }
+  .ref-drawer {
+    border-top: 1px solid var(--border); background: var(--surface-2);
+    padding: 8px 10px; max-height: 180px; overflow: auto; display: none;
+  }
+  .ref-drawer.open { display: block; }
+  .palette-swatch {
+    width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border-strong);
+    cursor: pointer; display: inline-block;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <button class="btn btn-icon" id="btnToggleSidebar" title="Toggle Sidebar (Ctrl+B)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+  </button>
+  <div class="brand">
+    <div class="brand-mark">OF</div>
+    <span>OpenFrond</span>
+  </div>
+  <span class="file-pill" id="activeFilePill">main.tex</span>
+
+  <div class="seg-group">
+    <button class="seg-btn active" id="btnCode">Code</button>
+    <button class="seg-btn" id="btnVisual">Visual</button>
+  </div>
+
+  <button class="btn hide-sm" id="btnCmdPalette" title="Command Palette">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <span>Commands</span>
+    <span class="kbd">Ctrl+K</span>
+  </button>
+
+  <div class="spacer"></div>
+
+  <button class="btn btn-sm hide-sm" id="btnSaveSnapshot" title="Save Version Checkpoint">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+    Snapshot
+  </button>
+  <button class="btn btn-icon" id="btnTheme" title="Toggle Dark / Light Theme">
+    <svg id="iconTheme" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+  <button class="btn btn-primary" id="btnExportPdf">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Export PDF
+  </button>
+</header>
+
+<div class="mobile-bar">
+  <button class="btn btn-sm" id="mTabEditor" style="flex:1;justify-content:center;font-weight:700;">Editor</button>
+  <button class="btn btn-sm" id="mTabPreview" style="flex:1;justify-content:center;">Live Preview</button>
+</div>
+
+<div class="shell">
+  <!-- Left Activity Rail -->
+  <nav class="rail" aria-label="Studio Panels">
+    <button class="rail-btn active" data-panel="files" title="Files & Templates">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <button class="rail-btn" data-panel="outline" title="Document Outline & Stats">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    </button>
+    <button class="rail-btn" data-panel="symbols" title="LaTeX Symbol & Math Palette">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 5H7l6 7-6 7h11"/></svg>
+    </button>
+    <button class="rail-btn" data-panel="review" title="Review Comments & Track Changes">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="rail-badge" id="badgeComments">0</span>
+    </button>
+    <button class="rail-btn" data-panel="history" title="Version History & Diff">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+    </button>
+    <button class="rail-btn" data-panel="bib" title="Bibliography Manager">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </button>
+    <button class="rail-btn" data-panel="find" title="Find & Replace (Ctrl+F)">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <button class="rail-btn" data-panel="appearance" title="Themes, Colors & Layout">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15" cy="10" r="1.3"/><path d="M12 16a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+    </button>
+  </nav>
+
+  <!-- Collapsible Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <span id="sbTitle">Files & Templates</span>
+      <button class="btn btn-icon btn-sm" id="btnCloseSidebar" title="Collapse">✕</button>
+    </div>
+    <div class="sb-body" id="sbBody"></div>
+  </aside>
+
+  <!-- Center + Right Workspace -->
+  <div class="workspace">
+    <section class="editor-pane" id="paneEditor">
+      <div class="ed-toolbar" id="edToolbar">
+        <button class="tb-btn" data-fmt="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button class="tb-btn" data-fmt="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button class="tb-btn" data-fmt="math" title="Inline Math">$x$</button>
+        <button class="tb-btn" data-fmt="eq" title="Display Equation">∑</button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" data-ins="Heading">+ Section</button>
+        <button class="tb-btn" data-ins="Drawing">+ Figure</button>
+        <button class="tb-btn" data-ins="Chart">+ Plot</button>
+        <button class="tb-btn" data-ins="Table">+ Table</button>
+        <button class="tb-btn" id="btnInsertImage">+ Image</button>
+        <button class="tb-btn" id="btnToggleMathTray">∑ Tray</button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" data-fmt="cite" title="Insert Citation">\cite</button>
+        <button class="tb-btn" data-fmt="ref" title="Insert Cross-Reference">\ref</button>
+        <button class="tb-btn" id="btnTrackToggle" title="Toggle Track Changes">Track: Off</button>
+        <div class="spacer"></div>
+        <button class="btn btn-sm" id="btnSaveFile" style="display:none;">Save</button>
+      </div>
+
+      <div class="banner-bar" id="recoveryBanner">
+        <span>Unsaved crash-recovery draft found.</span>
+        <button class="btn btn-primary btn-sm" id="btnRecoverDraft">Recover</button>
+        <button class="btn btn-sm" id="btnDismissRecovery">Dismiss</button>
+      </div>
+      <div class="banner-bar" id="smartPasteBanner">
+        <span id="smartPasteMsg">Table data detected on paste:</span>
+        <button class="btn btn-primary btn-sm" id="btnPasteTabular">Insert LaTeX Table</button>
+        <button class="btn btn-sm" id="btnPasteChart">Insert pgfplots Chart</button>
+        <button class="btn btn-sm" id="btnPasteDismiss">Keep Plain</button>
+      </div>
+      <div class="math-tray" id="mathTray">
+        <button class="btn btn-sm" data-snip="\frac{a}{b}">a/b</button>
+        <button class="btn btn-sm" data-snip="\int_{a}^{b} f(x)\,dx">∫</button>
+        <button class="btn btn-sm" data-snip="\sum_{i=1}^{n} x_i">∑</button>
+        <button class="btn btn-sm" data-snip="\lim_{x \to \infty}">lim</button>
+        <button class="btn btn-sm" data-snip="\sqrt{x}">√x</button>
+        <button class="btn btn-sm" data-snip="\begin{pmatrix}
+  a & b \\
+  c & d
+\end{pmatrix}">Matrix</button>
+        <button class="btn btn-sm" data-snip="\begin{align}
+  y &= mx + b
+\end{align}">Align</button>
+        <button class="btn btn-sm" data-snip="\alpha">α</button>
+        <button class="btn btn-sm" data-snip="\beta">β</button>
+        <button class="btn btn-sm" data-snip="\theta">θ</button>
+        <button class="btn btn-sm" data-snip="\lambda">λ</button>
+        <button class="btn btn-sm" data-snip="\nabla">∇</button>
+        <button class="btn btn-sm" data-snip="% NOTE: ">% NOTE</button>
+      </div>
+      <div class="code-shell" id="codeShell">
+        <div class="gutter" id="codeGutter">1</div>
+        <div class="code-stage">
+          <pre class="code-highlight" id="codeHighlight" aria-hidden="true"></pre>
+          <textarea id="codeEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+          <div class="ac-popup" id="acPopup"></div>
+        </div>
+      </div>
+
+      <div id="visualWrap"></div>
+      <div class="ref-drawer" id="refDrawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong id="refDrawerTitle" style="font-size:11.5px;">Reference File (Read-Only)</strong>
+          <button class="btn btn-sm" id="btnCloseRefDrawer">✕</button>
+        </div>
+        <pre id="refDrawerBody" style="margin:0;font-family:ui-monospace,monospace;font-size:11.5px;white-space:pre-wrap;"></pre>
+      </div>
+      <div class="mobile-kbd-row" id="mobileKbdRow"></div>
+      <input type="file" id="hiddenImagePicker" accept="image/png,image/jpeg,image/webp" style="display:none;">
+    </section>
+
+    <div class="resizer" id="splitResizer" title="Drag to resize panes"></div>
+
+    <section class="preview-pane mobile-hidden" id="panePreview">
+      <div class="preview-bar">
+        <button class="btn btn-sm" id="btnZoomOut">−</button>
+        <span id="zoomLabel" style="font-size:12px;font-weight:600;min-width:40px;text-align:center;">100%</span>
+        <button class="btn btn-sm" id="btnZoomIn">+</button>
+        <button class="btn btn-sm" id="btnZoomFit">Fit</button>
+        <select id="paperSelect" title="Paper Size">
+          <option value="A4">A4</option>
+          <option value="Letter">US Letter</option>
+          <option value="Slides16x9">16:9 Slides</option>
+        </select>
+        <button class="btn btn-sm" id="btnDraftMode" title="Fast Draft Mode">Draft: Off</button>
+        <span id="pageCount" class="pill-tag">1 page</span>
+        <div class="spacer"></div>
+        <button class="btn btn-sm" id="btnCopySvg" title="Copy page SVG to clipboard">Copy SVG</button>
+        <button class="btn btn-sm" id="btnExportSvg" title="Download current page as SVG">SVG</button>
+        <button class="btn btn-sm" id="btnExportTex" title="Download .tex source">.tex</button>
+        <button class="btn btn-sm" id="btnExportZip" title="Download Overleaf / TeX Live .zip bundle">Overleaf .zip</button>
+      </div>
+
+      <div id="previewCanvas"></div>
+
+      <div class="diag-list" id="diagList"></div>
+      <div class="diag-bar" id="diagBar">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="dot-ok" id="diagDot"></span>
+          <span id="diagSummary">No issues</span>
+        </div>
+        <span id="statusMetrics" style="color:var(--fg-muted);">0 words · 0 ms</span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Command Palette Modal -->
+<div class="modal-backdrop" id="cmdBackdrop">
+  <div class="cmd-modal">
+    <input type="text" class="cmd-input" id="cmdInput" placeholder="Type a command, template, panel, or symbol...">
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+</div>
+
+<script>
+const URL_TOKEN = new URLSearchParams(location.search).get("token") || "";
+function apiFetch(url, opts = {}) {
+  const headers = Object.assign({}, opts.headers || {});
+  if (URL_TOKEN) headers["X-OpenFrond-Token"] = URL_TOKEN;
+  return fetch(url, Object.assign({}, opts, { headers }));
+}
+
+const COLOR_MAP = {
+  Black: "#1a1c24", Blue: "#1f5cc7", Red: "#c7292e", Green: "#148561",
+  Orange: "#d96b14", Purple: "#7538b8", Gray: "#737885", White: "#ffffff"
+};
+const SCI_PALETTES = {
+  "Okabe-Ito": [[0,114,178],[230,159,0],[0,158,115],[204,121,167],[213,94,0]],
+  "Viridis": [[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]],
+  "Cividis": [[0,32,76],[65,77,107],[124,123,120],[188,175,111],[255,233,69]],
+  "Plasma": [[13,8,135],[126,3,168],[204,71,120],[248,149,64],[240,249,33]],
+  "Coolwarm": [[59,76,192],[120,155,235],[221,221,221],[235,134,104],[180,4,38]]
+};
+function resolveColor(c) {
+  if (!c) return "#1a1c24";
+  if (typeof c === "string") return COLOR_MAP[c] || (c.startsWith("#") ? c : "#1a1c24");
+  if (c.Custom && Array.isArray(c.Custom)) return `rgb(${c.Custom[0]},${c.Custom[1]},${c.Custom[2]})`;
+  return "#1a1c24";
+}
+function hexToDrawColor(hex) {
+  const h = hex.replace("#", "");
+  if (h.length !== 6) return "Blue";
+  return { Custom: [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)] };
+}
+
+const SYMBOLS = [
+  { cat: "Greek", g: "α", c: "\\alpha" }, { cat: "Greek", g: "β", c: "\\beta" },
+  { cat: "Greek", g: "γ", c: "\\gamma" }, { cat: "Greek", g: "δ", c: "\\delta" },
+  { cat: "Greek", g: "ε", c: "\\varepsilon" }, { cat: "Greek", g: "θ", c: "\\theta" },
+  { cat: "Greek", g: "λ", c: "\\lambda" }, { cat: "Greek", g: "μ", c: "\\mu" },
+  { cat: "Greek", g: "π", c: "\\pi" }, { cat: "Greek", g: "σ", c: "\\sigma" },
+  { cat: "Greek", g: "φ", c: "\\varphi" }, { cat: "Greek", g: "ω", c: "\\omega" },
+  { cat: "Greek", g: "Δ", c: "\\Delta" }, { cat: "Greek", g: "Σ", c: "\\Sigma" },
+  { cat: "Greek", g: "Ω", c: "\\Omega" }, { cat: "Greek", g: "∇", c: "\\nabla" },
+  { cat: "Calc", g: "∫", c: "\\int_{a}^{b}" }, { cat: "Calc", g: "∑", c: "\\sum_{i=1}^{n}" },
+  { cat: "Calc", g: "∏", c: "\\prod_{i=1}^{n}" }, { cat: "Calc", g: "∂", c: "\\partial" },
+  { cat: "Calc", g: "∞", c: "\\infty" }, { cat: "Calc", g: "√", c: "\\sqrt{x}" },
+  { cat: "Calc", g: "a/b", c: "\\frac{a}{b}" }, { cat: "Calc", g: "lim", c: "\\lim_{x \\to 0}" },
+  { cat: "Rel", g: "≤", c: "\\leq" }, { cat: "Rel", g: "≥", c: "\\geq" },
+  { cat: "Rel", g: "≠", c: "\\neq" }, { cat: "Rel", g: "≈", c: "\\approx" },
+  { cat: "Rel", g: "≡", c: "\\equiv" }, { cat: "Rel", g: "∈", c: "\\in" },
+  { cat: "Rel", g: "∉", c: "\\notin" }, { cat: "Rel", g: "⊂", c: "\\subset" },
+  { cat: "Rel", g: "∪", c: "\\cup" }, { cat: "Rel", g: "∩", c: "\\cap" },
+  { cat: "Rel", g: "∀", c: "\\forall" }, { cat: "Rel", g: "∃", c: "\\exists" },
+  { cat: "Arrows", g: "→", c: "\\to" }, { cat: "Arrows", g: "⇒", c: "\\Rightarrow" },
+  { cat: "Arrows", g: "⇔", c: "\\Leftrightarrow" }, { cat: "Arrows", g: "↦", c: "\\mapsto" },
+  { cat: "Ops", g: "±", c: "\\pm" }, { cat: "Ops", g: "×", c: "\\times" },
+  { cat: "Ops", g: "·", c: "\\cdot" }, { cat: "Ops", g: "⊗", c: "\\otimes" },
+  { cat: "Ops", g: "ℝ", c: "\\mathbb{R}" }, { cat: "Ops", g: "ℕ", c: "\\mathbb{N}" },
+  { cat: "Ops", g: "‖x‖", c: "\\|x\\|_2" }, { cat: "Ops", g: "°", c: "^\\circ" },
+  { cat: "Snippets", g: "Eq", c: "\\begin{equation}\n  \n\\end{equation}" },
+  { cat: "Snippets", g: "Mat", c: "\\begin{pmatrix}\n  a & b \\\\\n  c & d\n\\end{pmatrix}" },
+  { cat: "Snippets", g: "TikZ", c: "\\begin{tikzpicture}[x=1cm, y=1cm]\n  \\draw[thick] (0,0) rectangle (3,2);\n\\end{tikzpicture}" },
+  { cat: "Snippets", g: "List", c: "\\begin{itemize}\n  \\item First item\n\\end{itemize}" }
+];
+
+const LATEX_CMDS = [
+  "\\section{}", "\\subsection{}", "\\subsubsection{}", "\\textbf{}", "\\textit{}",
+  "\\label{}", "\\ref{}", "\\cite{}", "\\tableofcontents", "\\maketitle",
+  "\\begin{equation}", "\\begin{figure}", "\\begin{table}", "\\begin{itemize}",
+  "\\begin{enumerate}", "\\begin{tikzpicture}", "\\begin{axis}",
+  "\\frac{}{}", "\\sqrt{}", "\\sum_{i=1}^{n}", "\\int_{a}^{b}", "\\nabla",
+  "\\alpha", "\\beta", "\\gamma", "\\theta", "\\lambda", "\\sigma", "\\omega",
+  "\\draw[]", "\\fill[]", "\\node[] at (0,0) {};", "\\foreach"
+];
+
+let sourceTex = "";
+let docAst = null;
+let pages = [];
+let diagnostics = [];
+let outline = [];
+let labels = [];
+let bibEntries = [];
+let stats = { words: 0, chars: 0, equations: 0, figures: 0, tables: 0, citations: 0 };
+let templates = [];
+let projectFiles = [];
+let activeFileName = null;
+let mode = "code"; // "code" | "visual"
+let activePanel = "files";
+let zoom = 1.0;
+let renderTimer = null;
+let trackChanges = false;
+let trackedChanges = [];
+let snapshots = [];
+let comments = [];
+let selectedDiffId = null;
+let symCategory = "All";
+let symQuery = "";
+let acItems = [];
+let acIndex = 0;
+let acStart = 0;
+
+// ── Theme & Init ──
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("openfrond_theme", theme);
+}
+applyTheme(localStorage.getItem("openfrond_theme") || "light");
+
+document.getElementById("btnTheme").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  applyTheme(cur === "dark" ? "light" : "dark");
+};
+
+async function init() {
+  const [tplRes, fileRes, snapRes, cmtRes] = await Promise.all([
+    apiFetch("/api/templates"),
+    apiFetch("/api/files"),
+    apiFetch("/api/snapshots").catch(() => null),
+    apiFetch("/api/comments").catch(() => null)
+  ]);
+  templates = await tplRes.json();
+  projectFiles = await fileRes.json();
+
+  // Load snapshots & comments (server sidecar with localStorage fallback)
+  try {
+    const srvSnaps = snapRes && snapRes.ok ? await snapRes.json() : [];
+    snapshots = srvSnaps.length ? srvSnaps : JSON.parse(localStorage.getItem("fl_snapshots") || "[]");
+  } catch { snapshots = []; }
+  try {
+    const srvCmts = cmtRes && cmtRes.ok ? await cmtRes.json() : [];
+    comments = srvCmts.length ? srvCmts : JSON.parse(localStorage.getItem("fl_comments") || "[]");
+  } catch { comments = []; }
+  updateCommentBadge();
+
+  if (projectFiles.length > 0) {
+    const firstTex = projectFiles.find(f => f.endsWith(".tex")) || projectFiles[0];
+    await openProjectFile(firstTex);
+  } else {
+    sourceTex = templates[0]?.source || "";
+    setCodeValue(sourceTex);
+    await refreshFromSource();
+  }
+
+  if (snapshots.length === 0) saveSnapshot("Initial Version", true);
+  renderSidebar();
+}
+
+async function openProjectFile(name) {
+  const r = await apiFetch("/api/file?name=" + encodeURIComponent(name));
+  if (!r.ok) return;
+  const data = await r.json();
+  activeFileName = name;
+  document.getElementById("activeFilePill").textContent = name;
+  document.getElementById("btnSaveFile").style.display = "inline-flex";
+  sourceTex = data.source;
+  setCodeValue(sourceTex);
+  await refreshFromSource();
+  renderSidebar();
+}
+
+document.getElementById("btnSaveFile").onclick = saveActiveFile;
+async function saveActiveFile() {
+  if (!activeFileName) return;
+  await apiFetch("/api/file", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: activeFileName, source: sourceTex })
+  });
+  const btn = document.getElementById("btnSaveFile");
+  btn.textContent = "Saved ✓";
+  setTimeout(() => btn.textContent = "Save", 1200);
+}
+
+// ── Syntax Highlighting + Line Numbers ──
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function highlightLatex(src) {
+  return src.split("\n").map(line => {
+    let commentIdx = -1;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === "%" && (i === 0 || line[i - 1] !== "\\")) { commentIdx = i; break; }
+    }
+    const codePart = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
+    const cmtPart = commentIdx >= 0 ? line.slice(commentIdx) : "";
+    let h = escapeHtml(codePart)
+      .replace(/(\$[^$]+\$)/g, '<span class="tok-math">$1</span>')
+      .replace(/(\\(?:begin|end)\{[^}]+\})/g, '<span class="tok-env">$1</span>')
+      .replace(/(\\[a-zA-Z@]+\*?)/g, '<span class="tok-cmd">$1</span>')
+      .replace(/([{}[\]])/g, '<span class="tok-brace">$1</span>');
+    if (cmtPart) h += `<span class="tok-comment">${escapeHtml(cmtPart)}</span>`;
+    return h;
+  }).join("\n") + "\n";
+}
+
+function setCodeValue(val) {
+  const ed = document.getElementById("codeEditor");
+  ed.value = val;
+  updateCodeDecorations();
+}
+
+function updateCodeDecorations() {
+  const ed = document.getElementById("codeEditor");
+  const lines = ed.value.split("\n").length;
+  let nums = "";
+  for (let i = 1; i <= lines; i++) nums += i + "\n";
+  document.getElementById("codeGutter").textContent = nums;
+  document.getElementById("codeHighlight").innerHTML = highlightLatex(ed.value);
+}
+
+const codeEditorEl = document.getElementById("codeEditor");
+codeEditorEl.addEventListener("scroll", () => {
+  document.getElementById("codeHighlight").scrollTop = codeEditorEl.scrollTop;
+  document.getElementById("codeHighlight").scrollLeft = codeEditorEl.scrollLeft;
+  document.getElementById("codeGutter").scrollTop = codeEditorEl.scrollTop;
+});
+
+codeEditorEl.addEventListener("input", () => {
+  const prev = sourceTex;
+  sourceTex = codeEditorEl.value;
+  if (trackChanges && prev !== sourceTex) {
+    recordTrackedChange(prev, sourceTex);
+  }
+  updateCodeDecorations();
+  updateAutocomplete();
+  scheduleRender();
+});
+
+codeEditorEl.addEventListener("keydown", (e) => {
+  const popup = document.getElementById("acPopup");
+  if (popup.style.display === "block") {
+    if (e.key === "ArrowDown") { e.preventDefault(); acIndex = (acIndex + 1) % acItems.length; renderAcPopup(); return; }
+    if (e.key === "ArrowUp") { e.preventDefault(); acIndex = (acIndex - 1 + acItems.length) % acItems.length; renderAcPopup(); return; }
+    if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); applyAutocomplete(acItems[acIndex]); return; }
+    if (e.key === "Escape") { popup.style.display = "none"; return; }
+  }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    insertAtCursor("  ");
+  }
+});
+
+function updateAutocomplete() {
+  const pos = codeEditorEl.selectionStart;
+  const before = codeEditorEl.value.slice(0, pos);
+  const popup = document.getElementById("acPopup");
+
+  const refMatch = before.match(/\\ref\{([^}]*)$/);
+  const citeMatch = before.match(/\\cite\{([^}]*)$/);
+  const cmdMatch = before.match(/(\\[a-zA-Z]{1,20})$/);
+
+  acItems = [];
+  if (refMatch) {
+    const q = refMatch[1].toLowerCase();
+    acStart = pos - refMatch[1].length;
+    acItems = labels.filter(l => l.toLowerCase().includes(q)).map(l => ({ label: l, insert: l + "}", kind: "label" }));
+  } else if (citeMatch) {
+    const q = citeMatch[1].toLowerCase();
+    acStart = pos - citeMatch[1].length;
+    acItems = bibEntries.filter(b => b.key.toLowerCase().includes(q)).map(b => ({ label: b.key, insert: b.key + "}", kind: b.year || "bib" }));
+  } else if (cmdMatch) {
+    const q = cmdMatch[1].toLowerCase();
+    acStart = pos - cmdMatch[1].length;
+    acItems = LATEX_CMDS.filter(c => c.toLowerCase().startsWith(q)).slice(0, 10).map(c => ({ label: c, insert: c, kind: "cmd" }));
+  }
+
+  if (acItems.length === 0) {
+    popup.style.display = "none";
+    return;
+  }
+  acIndex = 0;
+  // Position popup near cursor line
+  const linesBefore = before.split("\n");
+  const topPx = Math.min(codeEditorEl.clientHeight - 160, Math.max(24, linesBefore.length * 20 - codeEditorEl.scrollTop + 16));
+  const leftPx = Math.min(codeEditorEl.clientWidth - 230, Math.max(12, linesBefore[linesBefore.length - 1].length * 7.8));
+  popup.style.top = topPx + "px";
+  popup.style.left = leftPx + "px";
+  popup.style.display = "block";
+  renderAcPopup();
+}
+
+function renderAcPopup() {
+  const popup = document.getElementById("acPopup");
+  popup.innerHTML = "";
+  acItems.forEach((item, idx) => {
+    const row = document.createElement("div");
+    row.className = "ac-item" + (idx === acIndex ? " active" : "");
+    row.innerHTML = `<span class="ac-label">${escapeHtml(item.label)}</span><span class="ac-kind">${escapeHtml(item.kind)}</span>`;
+    row.onmousedown = (e) => { e.preventDefault(); applyAutocomplete(item); };
+    popup.appendChild(row);
+  });
+}
+
+function applyAutocomplete(item) {
+  if (!item) return;
+  const pos = codeEditorEl.selectionStart;
+  const val = codeEditorEl.value;
+  codeEditorEl.value = val.slice(0, acStart) + item.insert + val.slice(pos);
+  const newPos = acStart + item.insert.length;
+  codeEditorEl.setSelectionRange(newPos, newPos);
+  sourceTex = codeEditorEl.value;
+  document.getElementById("acPopup").style.display = "none";
+  updateCodeDecorations();
+  scheduleRender();
+}
+
+function insertAtCursor(text, wrapEnd = "") {
+  if (mode !== "code") switchMode("code");
+  const ed = codeEditorEl;
+  const s = ed.selectionStart, e = ed.selectionEnd;
+  const sel = ed.value.slice(s, e);
+  const replacement = wrapEnd ? (text + (sel || "text") + wrapEnd) : text;
+  ed.value = ed.value.slice(0, s) + replacement + ed.value.slice(e);
+  const cursor = s + replacement.length - (wrapEnd ? wrapEnd.length : 0);
+  ed.focus();
+  ed.setSelectionRange(cursor, cursor);
+  sourceTex = ed.value;
+  updateCodeDecorations();
+  scheduleRender();
+}
+
+function jumpToLine(lineNo) {
+  switchMode("code");
+  const lines = codeEditorEl.value.split("\n");
+  let offset = 0;
+  for (let i = 0; i < Math.min(lineNo - 1, lines.length); i++) offset += lines[i].length + 1;
+  codeEditorEl.focus();
+  codeEditorEl.setSelectionRange(offset, offset + (lines[lineNo - 1]?.length || 0));
+  codeEditorEl.scrollTop = Math.max(0, (lineNo - 5) * 20.15);
+  document.getElementById("codeHighlight").scrollTop = codeEditorEl.scrollTop;
+  document.getElementById("codeGutter").scrollTop = codeEditorEl.scrollTop;
+}
+
+// ── Mode Switching & Toolbar ──
+function switchMode(target) {
+  mode = target;
+  document.getElementById("btnCode").classList.toggle("active", mode === "code");
+  document.getElementById("btnVisual").classList.toggle("active", mode === "visual");
+  document.getElementById("codeShell").style.display = mode === "code" ? "flex" : "none";
+  document.getElementById("visualWrap").style.display = mode === "visual" ? "flex" : "none";
+  if (mode === "code") setCodeValue(sourceTex);
+  else renderVisualEditor();
+}
+document.getElementById("btnCode").onclick = () => switchMode("code");
+document.getElementById("btnVisual").onclick = () => switchMode("visual");
+
+document.querySelectorAll("[data-fmt]").forEach(btn => {
+  btn.onclick = () => {
+    const f = btn.dataset.fmt;
+    if (f === "bold") insertAtCursor("\\textbf{", "}");
+    if (f === "italic") insertAtCursor("\\textit{", "}");
+    if (f === "math") insertAtCursor("$", "$");
+    if (f === "eq") insertAtCursor("\n\\begin{equation}\n  E = mc^2\n\\end{equation}\n");
+    if (f === "cite") insertAtCursor("\\cite{" + (bibEntries[0]?.key || "key") + "}");
+    if (f === "ref") insertAtCursor("\\ref{" + (labels[0] || "sec:label") + "}");
+  };
+});
+
+document.querySelectorAll("[data-ins]").forEach(btn => {
+  btn.onclick = () => addBlock(btn.dataset.ins);
+});
+
+// ── Render Pipeline ──
+function scheduleRender() { clearTimeout(renderTimer); renderTimer = setTimeout(refreshFromSource, 110); }
+
+async function refreshFromSource() {
+  const t0 = performance.now();
+  const paper = document.getElementById("paperSelect").value;
+  const res = await apiFetch("/api/render", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ source: sourceTex, paper })
+  });
+  const data = await res.json();
+  docAst = data.document;
+  pages = data.pages || [];
+  diagnostics = data.diagnostics || [];
+  outline = data.outline || [];
+  labels = data.labels || [];
+  bibEntries = data.bib_entries || [];
+  stats = data.stats || stats;
+
+  const ms = (performance.now() - t0).toFixed(1);
+  document.getElementById("statusMetrics").textContent =
+    `${stats.words} words · ${stats.equations} eq · ${stats.figures} fig · ${ms} ms`;
+
+  renderDiagnostics();
+  renderPreview();
+  if (mode === "visual") renderVisualEditor();
+  if (activePanel === "outline" || activePanel === "bib") renderSidebar();
+}
+
+async function syncAstToServer() {
+  const ser = await apiFetch("/api/serialize", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(docAst)
+  });
+  const out = await ser.json();
+  sourceTex = out.source;
+  setCodeValue(sourceTex);
+  await refreshFromSource();
+}
+
+function renderDiagnostics() {
+  const errs = diagnostics.filter(d => d.level === "Error");
+  const warns = diagnostics.filter(d => d.level === "Warning");
+  const dot = document.getElementById("diagDot");
+  const sum = document.getElementById("diagSummary");
+  if (errs.length) {
+    dot.className = "dot-err";
+    sum.textContent = `${errs.length} error(s), ${warns.length} warning(s)`;
+  } else if (warns.length) {
+    dot.className = "dot-warn";
+    sum.textContent = `${warns.length} warning(s)`;
+  } else {
+    dot.className = "dot-ok";
+    sum.textContent = "Compiled cleanly";
+  }
+  const list = document.getElementById("diagList");
+  list.innerHTML = "";
+  if (diagnostics.length === 0) {
+    list.innerHTML = '<div class="diag-row" style="color:var(--fg-muted);">No errors or warnings.</div>';
+  } else {
+    diagnostics.forEach(d => {
+      const row = document.createElement("div");
+      row.className = "diag-row";
+      row.innerHTML = `<span class="${d.level === "Error" ? "dot-err" : "dot-warn"}"></span>
+        <span class="pill-tag">Line ${d.line || 1}</span>
+        <span>${escapeHtml(d.message)}</span>`;
+      row.onclick = () => { if (d.line) jumpToLine(d.line); };
+      list.appendChild(row);
+    });
+  }
+}
+
+document.getElementById("diagBar").onclick = () => {
+  document.getElementById("diagList").classList.toggle("open");
+};
+
+// ── Activity Rail & 7 Sidebar Panels ──
+document.querySelectorAll(".rail-btn").forEach(btn => {
+  btn.onclick = () => {
+    const sb = document.getElementById("sidebar");
+    if (activePanel === btn.dataset.panel && !sb.classList.contains("collapsed")) {
+      sb.classList.add("collapsed");
+      return;
+    }
+    sb.classList.remove("collapsed");
+    activePanel = btn.dataset.panel;
+    document.querySelectorAll(".rail-btn").forEach(b => b.classList.toggle("active", b === btn));
+    renderSidebar();
+  };
+});
+
+document.getElementById("btnToggleSidebar").onclick = () => {
+  document.getElementById("sidebar").classList.toggle("collapsed");
+};
+document.getElementById("btnCloseSidebar").onclick = () => {
+  document.getElementById("sidebar").classList.add("collapsed");
+};
+
+function renderSidebar() {
+  const titleEl = document.getElementById("sbTitle");
+  const body = document.getElementById("sbBody");
+  body.innerHTML = "";
+
+  if (activePanel === "files") {
+    titleEl.textContent = "Files & Templates";
+    if (projectFiles.length > 0) {
+      const t1 = document.createElement("div");
+      t1.className = "sb-section-title"; t1.textContent = "Project Files";
+      body.appendChild(t1);
+      projectFiles.forEach(f => {
+        const it = document.createElement("div");
+        it.className = "list-item" + (f === activeFileName ? " active" : "");
+        it.innerHTML = `<span>${escapeHtml(f)}</span><span class="pill-tag">${f.split('.').pop()}</span>`;
+        it.onclick = () => openProjectFile(f);
+        body.appendChild(it);
+      });
+    }
+    const t2 = document.createElement("div");
+    t2.className = "sb-section-title"; t2.textContent = "Template Gallery";
+    body.appendChild(t2);
+    templates.forEach(tpl => {
+      const it = document.createElement("div");
+      it.className = "list-item";
+      it.innerHTML = `<span>${escapeHtml(tpl.name)}</span><span class="pill-tag">${escapeHtml(tpl.category || "Doc")}</span>`;
+      it.onclick = () => {
+        sourceTex = tpl.source;
+        setCodeValue(sourceTex);
+        refreshFromSource();
+      };
+      body.appendChild(it);
+    });
+  } else if (activePanel === "outline") {
+    titleEl.textContent = "Outline & Analytics";
+    const sg = document.createElement("div");
+    sg.className = "stats-grid";
+    const readMin = Math.max(1, Math.round(stats.words / 220));
+    sg.innerHTML = `
+      <div class="stat-card"><div class="stat-val">${stats.words}</div><div class="stat-lbl">Words (~${readMin} min)</div></div>
+      <div class="stat-card"><div class="stat-val">${pages.length}</div><div class="stat-lbl">Pages</div></div>
+      <div class="stat-card"><div class="stat-val">${stats.figures}</div><div class="stat-lbl">Figures & Plots</div></div>
+      <div class="stat-card"><div class="stat-val">${stats.equations}</div><div class="stat-lbl">Equations</div></div>`;
+    body.appendChild(sg);
+
+    const t1 = document.createElement("div");
+    t1.className = "sb-section-title"; t1.textContent = "Sections (click to jump)";
+    body.appendChild(t1);
+    if (outline.length === 0) {
+      body.innerHTML += '<div style="color:var(--fg-muted);font-size:12px;">No \\section headings yet.</div>';
+    } else {
+      outline.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.style.paddingLeft = (8 + (item.level - 1) * 14) + "px";
+        row.innerHTML = `<span>${escapeHtml(item.title)}</span><span class="pill-tag">L${item.line}</span>`;
+        row.onclick = () => jumpToLine(item.line);
+        body.appendChild(row);
+      });
+    }
+    if (labels.length > 0) {
+      const t2 = document.createElement("div");
+      t2.className = "sb-section-title"; t2.textContent = "Labels (click to insert \\ref)";
+      body.appendChild(t2);
+      labels.forEach(l => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `<span style="font-family:monospace;font-size:11.5px;">${escapeHtml(l)}</span><span class="pill-tag">\\ref</span>`;
+        row.onclick = () => insertAtCursor(`\\ref{${l}}`);
+        body.appendChild(row);
+      });
+    }
+  } else if (activePanel === "symbols") {
+    titleEl.textContent = "Symbol & Math Palette";
+    const inp = document.createElement("input");
+    inp.type = "search"; inp.placeholder = "Search symbols (alpha, int, tikz...)";
+    inp.value = symQuery; inp.style.padding = "6px 9px";
+    inp.oninput = () => { symQuery = inp.value; renderSidebar(); };
+    body.appendChild(inp);
+
+    const cats = ["All", "Greek", "Calc", "Rel", "Arrows", "Ops", "Snippets"];
+    const pills = document.createElement("div");
+    pills.className = "cat-pills";
+    cats.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "cat-pill" + (symCategory === c ? " active" : "");
+      b.textContent = c;
+      b.onclick = () => { symCategory = c; renderSidebar(); };
+      pills.appendChild(b);
+    });
+    body.appendChild(pills);
+
+    const grid = document.createElement("div");
+    grid.className = "sym-grid";
+    const q = symQuery.trim().toLowerCase();
+    SYMBOLS.filter(s => (symCategory === "All" || s.cat === symCategory) && (!q || s.c.toLowerCase().includes(q) || s.g.includes(q)))
+      .forEach(s => {
+        const b = document.createElement("button");
+        b.className = "sym-btn";
+        b.title = s.c;
+        b.innerHTML = `<span class="sym-glyph">${escapeHtml(s.g)}</span><span class="sym-code">${escapeHtml(s.c)}</span>`;
+        b.onclick = () => insertAtCursor(s.c);
+        grid.appendChild(b);
+      });
+    body.appendChild(grid);
+  } else if (activePanel === "review") {
+    titleEl.textContent = "Review & Track Changes";
+    const tcCard = document.createElement("div");
+    tcCard.className = "mini-card";
+    tcCard.innerHTML = `<div class="mini-card-head"><strong>Track Changes</strong><span class="pill-tag">${trackChanges ? "ON" : "OFF"}</span></div>`;
+    const tcBtns = document.createElement("div");
+    tcBtns.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;";
+    const tgl = document.createElement("button");
+    tgl.className = "btn btn-sm" + (trackChanges ? " btn-primary" : "");
+    tgl.textContent = trackChanges ? "Disable Tracking" : "Enable Tracking";
+    tgl.onclick = toggleTrackChanges;
+    tcBtns.appendChild(tgl);
+    if (trackedChanges.length > 0) {
+      const acc = document.createElement("button");
+      acc.className = "btn btn-sm"; acc.textContent = `Accept All (${trackedChanges.length})`;
+      acc.onclick = () => { trackedChanges = []; renderSidebar(); };
+      const rej = document.createElement("button");
+      rej.className = "btn btn-sm"; rej.textContent = "Revert Last";
+      rej.onclick = () => {
+        const last = trackedChanges.pop();
+        if (last) { sourceTex = last.before; setCodeValue(sourceTex); refreshFromSource(); }
+        renderSidebar();
+      };
+      tcBtns.appendChild(acc); tcBtns.appendChild(rej);
+    }
+    tcCard.appendChild(tcBtns);
+    body.appendChild(tcCard);
+
+    const form = document.createElement("div");
+    form.className = "mini-card";
+    form.innerHTML = `<div class="mini-card-head"><strong>Add Review Comment</strong></div>`;
+    const ta = document.createElement("textarea");
+    ta.rows = 2; ta.placeholder = "Write a note for current cursor line..."; ta.style.padding = "6px";
+    const addBtn = document.createElement("button");
+    addBtn.className = "btn btn-primary btn-sm"; addBtn.textContent = "Add Comment";
+    addBtn.onclick = () => {
+      if (!ta.value.trim()) return;
+      const line = codeEditorEl.value.slice(0, codeEditorEl.selectionStart).split("\n").length;
+      comments.unshift({ id: Date.now(), author: "Reviewer", line, text: ta.value.trim(), resolved: false, ts: new Date().toLocaleTimeString() });
+      persistComments();
+      renderSidebar();
+    };
+    form.appendChild(ta); form.appendChild(addBtn);
+    body.appendChild(form);
+
+    comments.forEach(c => {
+      const card = document.createElement("div");
+      card.className = "mini-card" + (c.resolved ? " resolved" : "");
+      card.innerHTML = `<div class="mini-card-head"><span>${escapeHtml(c.author)} · L${c.line}</span><span>${escapeHtml(c.ts)}</span></div>
+        <div style="font-size:12.5px;">${escapeHtml(c.text)}</div>`;
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:5px;";
+      const jBtn = document.createElement("button"); jBtn.className = "btn btn-sm"; jBtn.textContent = "Jump";
+      jBtn.onclick = () => jumpToLine(c.line);
+      const rBtn = document.createElement("button"); rBtn.className = "btn btn-sm"; rBtn.textContent = c.resolved ? "Reopen" : "Resolve";
+      rBtn.onclick = () => { c.resolved = !c.resolved; persistComments(); renderSidebar(); };
+      const dBtn = document.createElement("button"); dBtn.className = "btn btn-sm"; dBtn.textContent = "✕";
+      dBtn.onclick = () => { comments = comments.filter(x => x.id !== c.id); persistComments(); renderSidebar(); };
+      row.append(jBtn, rBtn, dBtn);
+      card.appendChild(row);
+      body.appendChild(card);
+    });
+  } else if (activePanel === "history") {
+    titleEl.textContent = "Version History & Diff";
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:5px;";
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.placeholder = "Snapshot label..."; inp.style.cssText = "flex:1;padding:6px 8px;";
+    const sv = document.createElement("button");
+    sv.className = "btn btn-primary btn-sm"; sv.textContent = "Save";
+    sv.onclick = () => { saveSnapshot(inp.value.trim() || "Checkpoint"); inp.value = ""; };
+    row.append(inp, sv);
+    body.appendChild(row);
+
+    snapshots.forEach(sn => {
+      const card = document.createElement("div");
+      card.className = "mini-card";
+      card.innerHTML = `<div class="mini-card-head"><strong>${escapeHtml(sn.label)}</strong><span>${escapeHtml(sn.ts)}</span></div>`;
+      const acts = document.createElement("div");
+      acts.style.cssText = "display:flex;gap:5px;";
+      const dBtn = document.createElement("button"); dBtn.className = "btn btn-sm"; dBtn.textContent = selectedDiffId === sn.id ? "Hide Diff" : "Diff";
+      dBtn.onclick = () => { selectedDiffId = selectedDiffId === sn.id ? null : sn.id; renderSidebar(); };
+      const rBtn = document.createElement("button"); rBtn.className = "btn btn-sm"; rBtn.textContent = "Restore";
+      rBtn.onclick = () => { sourceTex = sn.source; setCodeValue(sourceTex); refreshFromSource(); };
+      acts.append(dBtn, rBtn);
+      card.appendChild(acts);
+      if (selectedDiffId === sn.id) {
+        const diff = document.createElement("div");
+        diff.className = "diff-box";
+        diff.innerHTML = computeLineDiffHtml(sn.source, sourceTex);
+        card.appendChild(diff);
+      }
+      body.appendChild(card);
+    });
+  } else if (activePanel === "bib") {
+    titleEl.textContent = "Bibliography Manager";
+    const form = document.createElement("div");
+    form.className = "mini-card";
+    form.innerHTML = `<div class="mini-card-head"><strong>Add BibTeX Entry</strong></div>`;
+    const kIn = document.createElement("input"); kIn.type = "text"; kIn.placeholder = "Citation key (e.g. smith2026)"; kIn.style.padding = "5px 7px";
+    const tIn = document.createElement("input"); tIn.type = "text"; tIn.placeholder = "Title"; tIn.style.padding = "5px 7px";
+    const aIn = document.createElement("input"); aIn.type = "text"; aIn.placeholder = "Author(s)"; aIn.style.padding = "5px 7px";
+    const yIn = document.createElement("input"); yIn.type = "text"; yIn.placeholder = "Year (e.g. 2026)"; yIn.style.padding = "5px 7px";
+    const add = document.createElement("button"); add.className = "btn btn-primary btn-sm"; add.textContent = "+ Add Entry";
+    add.onclick = async () => {
+      if (!kIn.value.trim()) return;
+      const res = await apiFetch("/api/bib", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entry_type: "article", key: kIn.value, title: tIn.value, author: aIn.value, year: yIn.value })
+      });
+      if (res.ok) bibEntries = await res.json();
+      if (!bibEntries.some(b => b.key === kIn.value.trim())) {
+        bibEntries.push({ entry_type: "article", key: kIn.value.trim(), title: tIn.value, author: aIn.value, year: yIn.value });
+      }
+      kIn.value = tIn.value = aIn.value = yIn.value = "";
+      renderSidebar();
+    };
+    form.append(kIn, tIn, aIn, yIn, add);
+    body.appendChild(form);
+
+    if (bibEntries.length === 0) {
+      body.innerHTML += '<div style="color:var(--fg-muted);font-size:12px;">No BibTeX entries yet. Add one above or place a .bib file in your project folder.</div>';
+    } else {
+      bibEntries.forEach(b => {
+        const card = document.createElement("div");
+        card.className = "mini-card";
+        card.innerHTML = `<div class="mini-card-head"><strong style="font-family:monospace;">${escapeHtml(b.key)}</strong><span class="pill-tag">${escapeHtml(b.year || "")}</span></div>
+          <div style="font-size:12px;">${escapeHtml(b.title || "")}</div>
+          <div style="font-size:11px;color:var(--fg-muted);">${escapeHtml(b.author || "")}</div>`;
+        const cBtn = document.createElement("button");
+        cBtn.className = "btn btn-sm"; cBtn.textContent = `Insert \\cite{${b.key}}`;
+        cBtn.onclick = () => insertAtCursor(`\\cite{${b.key}}`);
+        card.appendChild(cBtn);
+        body.appendChild(card);
+      });
+    }
+  } else if (activePanel === "find") {
+    titleEl.textContent = "Find & Replace";
+    const fIn = document.createElement("input"); fIn.type = "text"; fIn.placeholder = "Find text..."; fIn.style.padding = "6px 8px";
+    const rIn = document.createElement("input"); rIn.type = "text"; rIn.placeholder = "Replace with..."; rIn.style.padding = "6px 8px";
+    const info = document.createElement("div"); info.style.cssText = "font-size:11.5px;color:var(--fg-muted);";
+    const updateMatches = () => {
+      if (!fIn.value) { info.textContent = ""; return; }
+      const cnt = sourceTex.split(fIn.value).length - 1;
+      info.textContent = `${cnt} match(es) found`;
+    };
+    fIn.oninput = updateMatches;
+    const btns = document.createElement("div"); btns.style.cssText = "display:flex;gap:6px;";
+    const bRep = document.createElement("button"); bRep.className = "btn btn-sm"; bRep.textContent = "Replace First";
+    bRep.onclick = () => {
+      if (!fIn.value) return;
+      sourceTex = sourceTex.replace(fIn.value, rIn.value);
+      setCodeValue(sourceTex); refreshFromSource(); updateMatches();
+    };
+    const bAll = document.createElement("button"); bAll.className = "btn btn-primary btn-sm"; bAll.textContent = "Replace All";
+    bAll.onclick = () => {
+      if (!fIn.value) return;
+      sourceTex = sourceTex.split(fIn.value).join(rIn.value);
+      setCodeValue(sourceTex); refreshFromSource(); updateMatches();
+    };
+    btns.append(bRep, bAll);
+    body.append(fIn, rIn, info, btns);
+  }
+}
+
+// ── Snapshots, Diff & Track Changes ──
+function saveSnapshot(label, silent = false) {
+  snapshots.unshift({ id: Date.now(), label, ts: new Date().toLocaleTimeString(), source: sourceTex });
+  if (snapshots.length > 25) snapshots.pop();
+  localStorage.setItem("fl_snapshots", JSON.stringify(snapshots));
+  apiFetch("/api/snapshots", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(snapshots) }).catch(() => {});
+  if (!silent && activePanel === "history") renderSidebar();
+}
+document.getElementById("btnSaveSnapshot").onclick = () => {
+  saveSnapshot("Checkpoint " + (snapshots.length + 1));
+  const b = document.getElementById("btnSaveSnapshot");
+  b.textContent = "Saved ✓";
+  setTimeout(() => b.textContent = "Snapshot", 1100);
+};
+
+function persistComments() {
+  localStorage.setItem("fl_comments", JSON.stringify(comments));
+  apiFetch("/api/comments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(comments) }).catch(() => {});
+  updateCommentBadge();
+}
+function updateCommentBadge() {
+  const open = comments.filter(c => !c.resolved).length;
+  const el = document.getElementById("badgeComments");
+  el.textContent = open;
+  el.style.display = open > 0 ? "grid" : "none";
+}
+
+function toggleTrackChanges() {
+  trackChanges = !trackChanges;
+  const btn = document.getElementById("btnTrackToggle");
+  btn.textContent = trackChanges ? "Track: ON" : "Track: Off";
+  btn.classList.toggle("active", trackChanges);
+  if (activePanel === "review") renderSidebar();
+}
+document.getElementById("btnTrackToggle").onclick = toggleTrackChanges;
+
+function recordTrackedChange(before, after) {
+  const last = trackedChanges[trackedChanges.length - 1];
+  if (last && Date.now() - last.ts < 3000) { last.after = after; return; }
+  trackedChanges.push({ before, after, ts: Date.now() });
+}
+
+function computeLineDiffHtml(oldText, newText) {
+  const a = oldText.split("\n"), b = newText.split("\n");
+  const max = Math.max(a.length, b.length);
+  let html = "";
+  for (let i = 0; i < max; i++) {
+    if (a[i] === b[i]) {
+      if (a[i] !== undefined) html += `<div class="diff-eq">  ${escapeHtml(a[i])}</div>`;
+    } else {
+      if (a[i] !== undefined) html += `<div class="diff-del">- ${escapeHtml(a[i])}</div>`;
+      if (b[i] !== undefined) html += `<div class="diff-add">+ ${escapeHtml(b[i])}</div>`;
+    }
+  }
+  return html || '<div class="diff-eq">No differences.</div>';
+}
+
+// ── Visual WYSIWYG Block Editor (including Table Builder + Figure Canvas + Chart Editor) ──
+function addBlock(kind) {
+  if (!docAst) return;
+  if (kind === "Heading") docAst.blocks.push({ Heading: { level: "Section", numbered: true, text: "New Section", label: "" } });
+  if (kind === "Paragraph") docAst.blocks.push({ Paragraph: { text: "New paragraph text." } });
+  if (kind === "Drawing") {
+    docAst.blocks.push({
+      Drawing: {
+        caption: "Vector Figure", label: "fig:new", canvas_w: 10.0, canvas_h: 4.5, raw_tikz: null,
+        shapes: [
+          { Rect: { x1: 1, y1: 1.5, x2: 3.5, y2: 3.0, color: "Blue", label: "Start" } },
+          { Line: { x1: 3.5, y1: 2.25, x2: 6.0, y2: 2.25, arrow: true, color: "Black" } },
+          { Circle: { cx: 7.2, cy: 2.25, r: 0.9, color: "Green", label: "End" } }
+        ]
+      }
+    });
+  }
+  if (kind === "Chart") {
+    docAst.blocks.push({
+      Chart: {
+        title: "Experiment Plot", caption: "Chart caption", label: "fig:plot",
+        kind: "Line", x_label: "X", y_label: "Y", show_grid: true,
+        series: [{ name: "Series 1", color: "Blue", points: [[1, 2], [2, 5], [3, 4], [4, 8]] }]
+      }
+    });
+  }
+  if (kind === "Table") {
+    docAst.blocks.push({
+      Table: { caption: "Data Table", label: "tab:data", headers: ["Metric", "Value", "Notes"], rows: [["Latency", "2.1 ms", "Local Rust"], ["Dependencies", "0", "Single Binary"]] }
+    });
+  }
+  syncAstToServer();
+  if (mode === "visual") renderVisualEditor();
+}
+
+function renderVisualEditor() {
+  const wrap = document.getElementById("visualWrap");
+  wrap.innerHTML = "";
+  if (!docAst) return;
+
+  docAst.blocks.forEach((blk, idx) => {
+    const kind = Object.keys(blk)[0];
+    const val = blk[kind];
+    const card = document.createElement("div");
+    card.className = "block-card";
+
+    const head = document.createElement("div");
+    head.className = "block-head";
+    head.innerHTML = `<span>${kind}</span>`;
+    const acts = document.createElement("div");
+    acts.className = "block-actions";
+    const mkBtn = (txt, fn) => { const b = document.createElement("button"); b.className = "btn btn-sm"; b.textContent = txt; b.onclick = fn; return b; };
+    acts.append(
+      mkBtn("↑", () => { if (idx > 0) { [docAst.blocks[idx-1], docAst.blocks[idx]] = [docAst.blocks[idx], docAst.blocks[idx-1]]; syncAstToServer(); } }),
+      mkBtn("↓", () => { if (idx + 1 < docAst.blocks.length) { [docAst.blocks[idx+1], docAst.blocks[idx]] = [docAst.blocks[idx], docAst.blocks[idx+1]]; syncAstToServer(); } }),
+      mkBtn("✕", () => { docAst.blocks.splice(idx, 1); syncAstToServer(); })
+    );
+    head.appendChild(acts);
+    card.appendChild(head);
+
+    if (kind === "Heading") {
+      const inp = document.createElement("input"); inp.type = "text"; inp.value = val.text; inp.style.fontWeight = "700";
+      inp.oninput = () => { val.text = inp.value; syncAstToServer(); };
+      card.appendChild(inp);
+    } else if (kind === "Paragraph") {
+      const ta = document.createElement("textarea"); ta.rows = 3; ta.value = val.text;
+      ta.oninput = () => { val.text = ta.value; syncAstToServer(); };
+      card.appendChild(ta);
+    } else if (kind === "DisplayMath") {
+      const ta = document.createElement("textarea"); ta.rows = 2; ta.value = val.latex; ta.style.fontFamily = "ui-monospace,monospace";
+      ta.oninput = () => { val.latex = ta.value; syncAstToServer(); };
+      card.appendChild(ta);
+    } else if (kind === "List") {
+      const ta = document.createElement("textarea"); ta.rows = Math.max(2, val.items.length); ta.value = val.items.join("\n");
+      ta.oninput = () => { val.items = ta.value.split("\n"); syncAstToServer(); };
+      card.appendChild(ta);
+    } else if (kind === "Table") {
+      buildTableWidget(card, val);
+    } else if (kind === "Drawing") {
+      if (val.raw_tikz) {
+        const note = document.createElement("div");
+        note.style.cssText = "font-size:11.5px;color:var(--fg-muted);margin-bottom:6px;";
+        note.textContent = "Advanced TikZ Picture (rendered natively — edit LaTeX below or in Code mode)";
+        const ta = document.createElement("textarea");
+        ta.value = val.raw_tikz; ta.rows = 8; ta.style.fontFamily = "ui-monospace,monospace"; ta.style.fontSize = "12px";
+        ta.oninput = () => { val.raw_tikz = ta.value; syncAstToServer(); };
+        card.append(note, ta);
+      } else {
+        buildDrawingWidget(card, val);
+      }
+    } else if (kind === "Chart") {
+      buildChartWidget(card, val);
+    } else if (kind === "RawLatex") {
+      const ta = document.createElement("textarea"); ta.rows = 2; ta.value = val.code; ta.style.fontFamily = "ui-monospace,monospace";
+      ta.oninput = () => { val.code = ta.value; syncAstToServer(); };
+      card.appendChild(ta);
+    }
+    wrap.appendChild(card);
+  });
+}
+
+function buildTableWidget(container, tbl) {
+  const bar = document.createElement("div");
+  bar.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;";
+  const addRow = document.createElement("button"); addRow.className = "btn btn-sm"; addRow.textContent = "+ Row";
+  addRow.onclick = () => { tbl.rows.push(tbl.headers.map(() => "")); renderVisualEditor(); syncAstToServer(); };
+  const addCol = document.createElement("button"); addCol.className = "btn btn-sm"; addCol.textContent = "+ Col";
+  addCol.onclick = () => { tbl.headers.push("Column"); tbl.rows.forEach(r => r.push("")); renderVisualEditor(); syncAstToServer(); };
+  const csvBtn = document.createElement("button"); csvBtn.className = "btn btn-sm"; csvBtn.textContent = "Paste CSV";
+  csvBtn.onclick = () => {
+    const raw = prompt("Paste CSV or tab-separated rows (first line = headers):");
+    if (!raw) return;
+    const lines = raw.trim().split(/\r?\n/).map(l => l.split(l.includes("\t") ? "\t" : ",").map(c => c.trim()));
+    if (lines.length >= 1) {
+      tbl.headers = lines[0];
+      tbl.rows = lines.slice(1);
+      renderVisualEditor(); syncAstToServer();
+    }
+  };
+  bar.append(addRow, addCol, csvBtn);
+  container.appendChild(bar);
+
+  const table = document.createElement("table");
+  table.className = "tbl-grid";
+  const trH = document.createElement("tr");
+  tbl.headers.forEach((h, ci) => {
+    const th = document.createElement("th");
+    const inp = document.createElement("input"); inp.value = h;
+    inp.oninput = () => { tbl.headers[ci] = inp.value; syncAstToServer(); };
+    th.appendChild(inp); trH.appendChild(th);
+  });
+  table.appendChild(trH);
+  tbl.rows.forEach((row, ri) => {
+    const tr = document.createElement("tr");
+    row.forEach((cell, ci) => {
+      const td = document.createElement("td");
+      const inp = document.createElement("input"); inp.value = cell;
+      inp.oninput = () => { tbl.rows[ri][ci] = inp.value; syncAstToServer(); };
+      td.appendChild(inp); tr.appendChild(td);
+    });
+    table.appendChild(tr);
+  });
+  container.appendChild(table);
+}
+
+function buildChartWidget(container, chart) {
+  const bar = document.createElement("div");
+  bar.style.cssText = "display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap;";
+  ["Line", "Bar", "Scatter"].forEach(k => {
+    const b = document.createElement("button");
+    b.className = "btn btn-sm" + (chart.kind === k ? " btn-primary" : "");
+    b.textContent = k;
+    b.onclick = () => { chart.kind = k; renderVisualEditor(); syncAstToServer(); };
+    bar.appendChild(b);
+  });
+  container.appendChild(bar);
+
+  const grid = document.createElement("div");
+  grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;";
+  const tIn = document.createElement("input"); tIn.type = "text"; tIn.value = chart.title; tIn.placeholder = "Chart Title";
+  tIn.oninput = () => { chart.title = tIn.value; syncAstToServer(); };
+  const cIn = document.createElement("input"); cIn.type = "text"; cIn.value = chart.caption; cIn.placeholder = "Caption";
+  cIn.oninput = () => { chart.caption = cIn.value; syncAstToServer(); };
+  grid.append(tIn, cIn);
+  container.appendChild(grid);
+
+  chart.series.forEach(s => {
+    const ta = document.createElement("textarea");
+    ta.rows = 2; ta.value = s.points.map(p => `${p[0]},${p[1]}`).join(" ");
+    ta.oninput = () => {
+      const parsed = ta.value.trim().split(/\s+/).map(tok => {
+        const [x, y] = tok.split(",").map(Number);
+        return (!isNaN(x) && !isNaN(y)) ? [x, y] : null;
+      }).filter(Boolean);
+      if (parsed.length) { s.points = parsed; syncAstToServer(); }
+    };
+    container.appendChild(ta);
+  });
+}
+
+function buildDrawingWidget(container, drawing) {
+  let tool = "Select", color = "Blue", selectedIdx = null;
+  let dragging = false, startPt = null, lastPt = null, freePts = [];
+
+  const bar = document.createElement("div");
+  bar.className = "fig-toolbar";
+  ["Select", "Freehand", "Rect", "Circle", "Arrow", "Line", "Label"].forEach(t => {
+    const b = document.createElement("button");
+    b.className = "btn btn-sm" + (t === tool ? " btn-primary" : "");
+    b.textContent = t;
+    b.onclick = () => {
+      tool = t;
+      bar.querySelectorAll(".tool-b").forEach(x => x.classList.remove("btn-primary"));
+      b.classList.add("btn-primary");
+    };
+    b.classList.add("tool-b");
+    bar.appendChild(b);
+  });
+
+  const colSel = document.createElement("select");
+  ["Black", "Blue", "Red", "Green", "Orange", "Purple", "Gray"].forEach(c => {
+    const o = document.createElement("option"); o.value = c; o.textContent = c;
+    if (c === color) o.selected = true;
+    colSel.appendChild(o);
+  });
+  colSel.onchange = () => { color = colSel.value; };
+  bar.appendChild(colSel);
+
+  const delBtn = document.createElement("button");
+  delBtn.className = "btn btn-sm"; delBtn.textContent = "Delete";
+  delBtn.onclick = () => {
+    if (selectedIdx !== null) { drawing.shapes.splice(selectedIdx, 1); selectedIdx = null; }
+    else drawing.shapes.pop();
+    drawCanvas(); syncAstToServer();
+  };
+  bar.appendChild(delBtn);
+  container.appendChild(bar);
+
+  const canvas = document.createElement("canvas");
+  canvas.className = "fig-canvas";
+  const W = 540, H = Math.round(W * (drawing.canvas_h / Math.max(1, drawing.canvas_w)));
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const scale = W / drawing.canvas_w;
+
+  function toWorld(e) {
+    const r = canvas.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * drawing.canvas_w, ((e.clientY - r.top) / r.height) * drawing.canvas_h];
+  }
+
+  function shapeBounds(s) {
+    const k = Object.keys(s)[0], v = s[k];
+    if (k === "Rect" || k === "Line") return [Math.min(v.x1, v.x2), Math.min(v.y1, v.y2), Math.max(v.x1, v.x2), Math.max(v.y1, v.y2)];
+    if (k === "Circle") return [v.cx - v.r, v.cy - v.r, v.cx + v.r, v.cy + v.r];
+    if (k === "Freehand") {
+      const xs = v.points.map(p => p[0]), ys = v.points.map(p => p[1]);
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    }
+    return [v.x - 0.6, v.y - 0.3, v.x + 0.6, v.y + 0.3];
+  }
+
+  function drawCanvas() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "#eef2f7"; ctx.lineWidth = 1;
+    for (let x = 0; x <= drawing.canvas_w; x += 0.5) { ctx.beginPath(); ctx.moveTo(x*scale, 0); ctx.lineTo(x*scale, H); ctx.stroke(); }
+    for (let y = 0; y <= drawing.canvas_h; y += 0.5) { ctx.beginPath(); ctx.moveTo(0, y*scale); ctx.lineTo(W, y*scale); ctx.stroke(); }
+
+    drawing.shapes.forEach((s, i) => {
+      const k = Object.keys(s)[0], v = s[k];
+      ctx.strokeStyle = resolveColor(v.color);
+      ctx.fillStyle = resolveColor(v.color);
+      ctx.lineWidth = 2;
+      if (k === "Rect") {
+        ctx.strokeRect(Math.min(v.x1,v.x2)*scale, Math.min(v.y1,v.y2)*scale, Math.abs(v.x2-v.x1)*scale, Math.abs(v.y2-v.y1)*scale);
+        if (v.label) { ctx.font = "12px sans-serif"; ctx.textAlign = "center"; ctx.fillText(v.label, (v.x1+v.x2)*0.5*scale, (v.y1+v.y2)*0.5*scale + 4); }
+      } else if (k === "Circle") {
+        ctx.beginPath(); ctx.arc(v.cx*scale, v.cy*scale, v.r*scale, 0, Math.PI*2); ctx.stroke();
+        if (v.label) { ctx.font = "12px sans-serif"; ctx.textAlign = "center"; ctx.fillText(v.label, v.cx*scale, v.cy*scale + 4); }
+      } else if (k === "Line") {
+        ctx.beginPath(); ctx.moveTo(v.x1*scale, v.y1*scale); ctx.lineTo(v.x2*scale, v.y2*scale); ctx.stroke();
+      } else if (k === "Freehand" && v.points.length >= 2) {
+        ctx.lineWidth = v.stroke_width || 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(v.points[0][0]*scale, v.points[0][1]*scale);
+        for (let j = 1; j < v.points.length; j++) ctx.lineTo(v.points[j][0]*scale, v.points[j][1]*scale);
+        ctx.stroke();
+      } else if (k === "Label") {
+        ctx.font = "13px sans-serif"; ctx.textAlign = "center"; ctx.fillText(v.text, v.x*scale, v.y*scale + 4);
+      }
+      if (i === selectedIdx) {
+        const [x1, y1, x2, y2] = shapeBounds(s);
+        ctx.strokeStyle = "#4f46e5"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+        ctx.strokeRect(x1*scale-4, y1*scale-4, (x2-x1)*scale+8, (y2-y1)*scale+8);
+        ctx.setLineDash([]);
+      }
+    });
+  }
+
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    const pt = toWorld(e);
+    dragging = true; startPt = pt; lastPt = pt;
+    if (tool === "Select") {
+      selectedIdx = null;
+      for (let i = drawing.shapes.length - 1; i >= 0; i--) {
+        const [x1, y1, x2, y2] = shapeBounds(drawing.shapes[i]);
+        if (pt[0] >= x1-0.25 && pt[0] <= x2+0.25 && pt[1] >= y1-0.25 && pt[1] <= y2+0.25) { selectedIdx = i; break; }
+      }
+      drawCanvas();
+    } else if (tool === "Freehand") {
+      freePts = [pt];
+    } else if (tool === "Label") {
+      const text = prompt("Label text:", "Label");
+      if (text) { drawing.shapes.push({ Label: { x: pt[0], y: pt[1], text, color } }); drawCanvas(); syncAstToServer(); }
+      dragging = false;
+    }
+  };
+  canvas.onpointermove = (e) => {
+    if (!dragging) return;
+    const pt = toWorld(e);
+    if (tool === "Select" && selectedIdx !== null) {
+      const dx = pt[0] - lastPt[0], dy = pt[1] - lastPt[1];
+      const s = drawing.shapes[selectedIdx], k = Object.keys(s)[0], v = s[k];
+      if (k === "Rect" || k === "Line") { v.x1 += dx; v.y1 += dy; v.x2 += dx; v.y2 += dy; }
+      else if (k === "Circle") { v.cx += dx; v.cy += dy; }
+      else if (k === "Freehand") { v.points.forEach(p => { p[0] += dx; p[1] += dy; }); }
+      else if (k === "Label") { v.x += dx; v.y += dy; }
+      lastPt = pt; drawCanvas();
+    } else if (tool === "Freehand") {
+      freePts.push(pt); drawCanvas();
+      ctx.strokeStyle = COLOR_MAP[color]; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.moveTo(freePts[0][0]*scale, freePts[0][1]*scale);
+      freePts.forEach(p => ctx.lineTo(p[0]*scale, p[1]*scale)); ctx.stroke();
+    }
+  };
+  canvas.onpointerup = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    const pt = toWorld(e);
+    if (tool === "Freehand" && freePts.length >= 2) {
+      drawing.shapes.push({ Freehand: { points: freePts, color, stroke_width: 1.8 } });
+    } else if (tool === "Rect") {
+      drawing.shapes.push({ Rect: { x1: startPt[0], y1: startPt[1], x2: pt[0], y2: pt[1], color, label: "" } });
+    } else if (tool === "Circle") {
+      const r = Math.hypot(pt[0]-startPt[0], pt[1]-startPt[1]);
+      if (r > 0.15) drawing.shapes.push({ Circle: { cx: startPt[0], cy: startPt[1], r, color, label: "" } });
+    } else if (tool === "Line" || tool === "Arrow") {
+      drawing.shapes.push({ Line: { x1: startPt[0], y1: startPt[1], x2: pt[0], y2: pt[1], arrow: tool === "Arrow", color } });
+    }
+    drawCanvas(); syncAstToServer();
+  };
+
+  container.appendChild(canvas);
+  drawCanvas();
+}
+
+// ── Live Vector SVG Preview & Exports ──
+function renderPreview() {
+  const pane = document.getElementById("previewCanvas");
+  pane.innerHTML = "";
+  document.getElementById("pageCount").textContent = pages.length === 1 ? "1 page" : `${pages.length} pages`;
+
+  pages.forEach(page => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "page-sheet");
+    svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    svg.setAttribute("viewBox", `0 0 ${page.width_pt} ${page.height_pt}`);
+    svg.style.width = Math.round(page.width_pt * 0.96 * zoom) + "px";
+
+    for (const el of page.elements) {
+      const col = resolveColor(el.color);
+      if (el.kind === "Text") {
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", el.x_pt); t.setAttribute("y", el.y_pt + el.size_pt * 0.85);
+        t.setAttribute("font-size", el.size_pt); t.setAttribute("fill", col);
+        if (el.style === "Bold") t.setAttribute("font-weight", "700");
+        if (el.style === "Italic") t.setAttribute("font-style", "italic");
+        t.setAttribute("font-family", el.style === "Monospace" ? "monospace" : "Georgia, 'Times New Roman', serif");
+        t.textContent = el.text;
+        svg.appendChild(t);
+      } else if (el.kind === "Line") {
+        const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        l.setAttribute("x1", el.x1); l.setAttribute("y1", el.y1);
+        l.setAttribute("x2", el.x2); l.setAttribute("y2", el.y2);
+        l.setAttribute("stroke", col); l.setAttribute("stroke-width", el.thickness);
+        svg.appendChild(l);
+        if (el.arrow) {
+          const ang = Math.atan2(el.y2 - el.y1, el.x2 - el.x1), hl = 7;
+          const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          poly.setAttribute("points", `${el.x2},${el.y2} ${el.x2 - hl*Math.cos(ang-0.4)},${el.y2 - hl*Math.sin(ang-0.4)} ${el.x2 - hl*Math.cos(ang+0.4)},${el.y2 - hl*Math.sin(ang+0.4)}`);
+          poly.setAttribute("fill", col);
+          svg.appendChild(poly);
+        }
+      } else if (el.kind === "Polyline" && el.points.length >= 2) {
+        const pl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        pl.setAttribute("points", el.points.map(p => `${p[0]},${p[1]}`).join(" "));
+        pl.setAttribute("fill", "none"); pl.setAttribute("stroke", col);
+        pl.setAttribute("stroke-width", el.thickness);
+        pl.setAttribute("stroke-linecap", "round"); pl.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(pl);
+      } else if (el.kind === "Rect") {
+        const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        r.setAttribute("x", el.x); r.setAttribute("y", el.y);
+        r.setAttribute("width", el.w); r.setAttribute("height", el.h);
+        r.setAttribute("fill", el.fill ? col : "none");
+        r.setAttribute("stroke", col); r.setAttribute("stroke-width", el.stroke);
+        svg.appendChild(r);
+      } else if (el.kind === "Circle") {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", el.cx); c.setAttribute("cy", el.cy); c.setAttribute("r", el.r);
+        c.setAttribute("fill", el.fill ? col : "none");
+        c.setAttribute("stroke", col); c.setAttribute("stroke-width", el.stroke);
+        svg.appendChild(c);
+      } else if (el.kind === "Polygon" && el.points.length >= 3) {
+        const pg = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        pg.setAttribute("points", el.points.map(p => `${p[0]},${p[1]}`).join(" "));
+        pg.setAttribute("fill", el.fill ? col : "none");
+        pg.setAttribute("stroke", el.stroke > 0 ? col : "none");
+        if (el.stroke > 0) pg.setAttribute("stroke-width", el.stroke);
+        pg.setAttribute("stroke-linejoin", "miter");
+        svg.appendChild(pg);
+      }
+    }
+    pane.appendChild(svg);
+  });
+}
+
+document.getElementById("btnZoomOut").onclick = () => { zoom = Math.max(0.5, zoom - 0.15); document.getElementById("zoomLabel").textContent = Math.round(zoom*100) + "%"; renderPreview(); };
+document.getElementById("btnZoomIn").onclick = () => { zoom = Math.min(2.4, zoom + 0.15); document.getElementById("zoomLabel").textContent = Math.round(zoom*100) + "%"; renderPreview(); };
+document.getElementById("btnZoomFit").onclick = () => { zoom = 1.0; document.getElementById("zoomLabel").textContent = "100%"; renderPreview(); };
+document.getElementById("paperSelect").onchange = () => refreshFromSource();
+
+document.getElementById("btnExportPdf").onclick = async () => {
+  const paper = document.getElementById("paperSelect").value;
+  const res = await apiFetch("/api/export-pdf", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ source: sourceTex, paper })
+  });
+  const blob = await res.blob();
+  triggerDownload(blob, (activeFileName || "document").replace(/\.tex$/, "") + ".pdf");
+};
+document.getElementById("btnExportSvg").onclick = () => {
+  const svg = document.querySelector("#previewCanvas svg");
+  if (!svg) return;
+  triggerDownload(new Blob([svg.outerHTML], { type: "image/svg+xml" }), "page-1.svg");
+};
+document.getElementById("btnExportTex").onclick = () => {
+  triggerDownload(new Blob([sourceTex], { type: "text/plain" }), activeFileName || "main.tex");
+};
+function triggerDownload(blob, filename) {
+  if (window.AndroidExport && window.AndroidExport.saveBase64) {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const b64 = String(reader.result || "").split(",")[1] || "";
+      window.AndroidExport.saveBase64(filename, blob.type || "application/octet-stream", b64);
+    };
+    reader.readAsDataURL(blob);
+    return;
+  }
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = u; a.download = filename; a.click();
+  URL.revokeObjectURL(u);
+}
+
+// ── Draggable Split Resizer ──
+const resizer = document.getElementById("splitResizer");
+const paneEd = document.getElementById("paneEditor");
+let resizing = false;
+resizer.onpointerdown = (e) => { resizing = true; resizer.classList.add("dragging"); resizer.setPointerCapture(e.pointerId); };
+resizer.onpointermove = (e) => {
+  if (!resizing) return;
+  const ws = document.querySelector(".workspace").getBoundingClientRect();
+  const pct = Math.min(75, Math.max(25, ((e.clientX - ws.left) / ws.width) * 100));
+  paneEd.style.width = pct + "%";
+};
+resizer.onpointerup = () => { resizing = false; resizer.classList.remove("dragging"); };
+
+// ── Mobile Tab Switcher ──
+document.getElementById("mTabEditor").onclick = () => {
+  paneEd.classList.remove("mobile-hidden");
+  document.getElementById("panePreview").classList.add("mobile-hidden");
+};
+document.getElementById("mTabPreview").onclick = () => {
+  paneEd.classList.add("mobile-hidden");
+  document.getElementById("panePreview").classList.remove("mobile-hidden");
+  renderPreview();
+};
+
+// ── Command Palette (Ctrl+K) ──
+let cmdItems = [], cmdIdx = 0;
+function openCommandPalette() {
+  cmdItems = [
+    { name: "Switch to Code Mode", tag: "View", fn: () => switchMode("code") },
+    { name: "Switch to Visual WYSIWYG Mode", tag: "View", fn: () => switchMode("visual") },
+    { name: "Toggle Dark / Light Theme", tag: "Theme", fn: () => document.getElementById("btnTheme").click() },
+    { name: "Export PDF", tag: "Export", fn: () => document.getElementById("btnExportPdf").click() },
+    { name: "Export SVG (Page 1)", tag: "Export", fn: () => document.getElementById("btnExportSvg").click() },
+    { name: "Save Version Snapshot", tag: "History", fn: () => saveSnapshot("Quick Checkpoint") },
+    { name: "Open Symbol & Math Palette", tag: "Panel", fn: () => openPanel("symbols") },
+    { name: "Open Review & Track Changes", tag: "Panel", fn: () => openPanel("review") },
+    { name: "Open Version History & Diff", tag: "Panel", fn: () => openPanel("history") },
+    { name: "Open Bibliography Manager", tag: "Panel", fn: () => openPanel("bib") },
+    { name: "Open Find & Replace", tag: "Panel", fn: () => openPanel("find") },
+    { name: "Insert New Figure (TikZ)", tag: "Insert", fn: () => addBlock("Drawing") },
+    { name: "Insert Scientific Plot (pgfplots)", tag: "Insert", fn: () => addBlock("Chart") },
+    { name: "Insert Table", tag: "Insert", fn: () => addBlock("Table") },
+    ...templates.map(t => ({ name: "Load Template: " + t.name, tag: t.category, fn: () => { sourceTex = t.source; setCodeValue(sourceTex); refreshFromSource(); } }))
+  ];
+  document.getElementById("cmdBackdrop").classList.add("open");
+  const inp = document.getElementById("cmdInput");
+  inp.value = ""; inp.focus(); cmdIdx = 0; renderCmdList();
+}
+function openPanel(p) {
+  activePanel = p;
+  document.getElementById("sidebar").classList.remove("collapsed");
+  document.querySelectorAll(".rail-btn").forEach(b => b.classList.toggle("active", b.dataset.panel === p));
+  renderSidebar();
+}
+function renderCmdList() {
+  const q = document.getElementById("cmdInput").value.trim().toLowerCase();
+  const filtered = cmdItems.filter(c => !q || c.name.toLowerCase().includes(q) || (c.tag || "").toLowerCase().includes(q));
+  const list = document.getElementById("cmdList");
+  list.innerHTML = "";
+  filtered.forEach((c, i) => {
+    const row = document.createElement("div");
+    row.className = "cmd-row" + (i === cmdIdx ? " active" : "");
+    row.innerHTML = `<span>${escapeHtml(c.name)}</span><span class="pill-tag">${escapeHtml(c.tag || "")}</span>`;
+    row.onclick = () => { closeCmdPalette(); c.fn(); };
+    list.appendChild(row);
+  });
+  list._filtered = filtered;
+}
+function closeCmdPalette() { document.getElementById("cmdBackdrop").classList.remove("open"); }
+document.getElementById("btnCmdPalette").onclick = openCommandPalette;
+document.getElementById("cmdBackdrop").onclick = (e) => { if (e.target.id === "cmdBackdrop") closeCmdPalette(); };
+document.getElementById("cmdInput").oninput = () => { cmdIdx = 0; renderCmdList(); };
+document.getElementById("cmdInput").onkeydown = (e) => {
+  const filtered = document.getElementById("cmdList")._filtered || [];
+  if (e.key === "ArrowDown") { e.preventDefault(); cmdIdx = (cmdIdx + 1) % Math.max(1, filtered.length); renderCmdList(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); cmdIdx = (cmdIdx - 1 + Math.max(1, filtered.length)) % Math.max(1, filtered.length); renderCmdList(); }
+  else if (e.key === "Enter" && filtered[cmdIdx]) { e.preventDefault(); closeCmdPalette(); filtered[cmdIdx].fn(); }
+  else if (e.key === "Escape") closeCmdPalette();
+};
+
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCommandPalette(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); openPanel("find"); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (activeFileName) saveActiveFile(); else saveSnapshot("Manual Save"); }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// OpenFrond Studio 2.5 Power Features
+// ═══════════════════════════════════════════════════════════════
+let draftMode = false;
+let docThemePack = localStorage.getItem("of_doc_theme") || "minimal";
+let paperTint = localStorage.getItem("of_paper_tint") || "white";
+let pdfFontPt = Number(localStorage.getItem("of_pdf_font") || 11);
+let pdfMarginPt = Number(localStorage.getItem("of_pdf_margin") || 64);
+let smartTypo = localStorage.getItem("of_smart_typo") === "1";
+let inlineNotes = [];
+let docPalette = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444"];
+let pendingPasteRows = null;
+let recoveryTimer = null;
+
+// Apply saved paper tint & typography prefs
+function applyPaperTint(tint) {
+  paperTint = tint;
+  localStorage.setItem("of_paper_tint", tint);
+  const pc = document.getElementById("previewCanvas");
+  pc.classList.remove("paper-sepia", "paper-softgray");
+  if (tint === "sepia") pc.classList.add("paper-sepia");
+  if (tint === "softgray") pc.classList.add("paper-softgray");
+}
+applyPaperTint(paperTint);
+
+function applyEditorTypography() {
+  const fam = localStorage.getItem("of_ed_font") || "mono";
+  const sz = localStorage.getItem("of_ed_size") || "13";
+  const lh = localStorage.getItem("of_ed_lh") || "1.55";
+  const familyStr = fam === "sans" ? "system-ui, sans-serif" : fam === "serif" ? "Georgia, serif" : '"JetBrains Mono", ui-monospace, monospace';
+  [codeEditorEl, document.getElementById("codeHighlight"), document.getElementById("codeGutter")].forEach(el => {
+    el.style.fontFamily = familyStr;
+    el.style.fontSize = sz + "px";
+    el.style.lineHeight = lh;
+  });
+  const acc = localStorage.getItem("of_accent");
+  if (acc) document.documentElement.style.setProperty("--accent", acc);
+  const spell = localStorage.getItem("of_spell") === "1";
+  codeEditorEl.spellcheck = spell;
+}
+applyEditorTypography();
+
+// Mobile Math Keyboard Row
+const DEFAULT_MK_KEYS = ["\\", "{", "}", "$", "^", "_", "&", "%", "Tab", "~", "Undo"];
+function renderMobileKbdRow() {
+  const row = document.getElementById("mobileKbdRow");
+  row.innerHTML = "";
+  const hidden = localStorage.getItem("of_hide_mkr") === "1";
+  row.classList.toggle("hidden", hidden);
+  DEFAULT_MK_KEYS.forEach(k => {
+    const b = document.createElement("button");
+    b.className = "mk-key";
+    b.textContent = k;
+    b.onmousedown = (e) => e.preventDefault();
+    b.onclick = () => {
+      if (k === "Tab") insertAtCursor("  ");
+      else if (k === "Undo") document.execCommand("undo");
+      else insertAtCursor(k);
+    };
+    row.appendChild(b);
+  });
+}
+renderMobileKbdRow();
+
+// Visual Equation / Math Tray
+document.getElementById("btnToggleMathTray").onclick = () => {
+  document.getElementById("mathTray").classList.toggle("open");
+};
+document.querySelectorAll("#mathTray [data-snip]").forEach(b => {
+  b.onclick = () => insertAtCursor(b.dataset.snip);
+});
+
+// Draft Mode Toggle
+document.getElementById("btnDraftMode").onclick = () => {
+  draftMode = !draftMode;
+  const b = document.getElementById("btnDraftMode");
+  b.textContent = draftMode ? "Draft: ON" : "Draft: Off";
+  b.classList.toggle("btn-primary", draftMode);
+  refreshFromSource();
+};
+
+// Copy SVG + Overleaf ZIP Export
+document.getElementById("btnCopySvg").onclick = async () => {
+  const svg = document.querySelector("#previewCanvas svg");
+  if (!svg) return;
+  try {
+    await navigator.clipboard.writeText(svg.outerHTML);
+    const b = document.getElementById("btnCopySvg");
+    b.textContent = "Copied ✓";
+    setTimeout(() => b.textContent = "Copy SVG", 1200);
+  } catch {}
+};
+
+document.getElementById("btnExportZip").onclick = async () => {
+  const res = await apiFetch("/api/export-zip", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ source: sourceTex })
+  });
+  const blob = await res.blob();
+  triggerDownload(blob, "openfrond-overleaf-bundle.zip");
+};
+
+// Override refreshFromSource to pass font_pt, margin_pt, draft, doc_theme + capture inline_notes
+const _origRefresh = refreshFromSource;
+refreshFromSource = async function() {
+  const t0 = performance.now();
+  const paper = document.getElementById("paperSelect").value;
+  const res = await apiFetch("/api/render", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      source: sourceTex, paper, font_pt: pdfFontPt, margin_pt: pdfMarginPt,
+      draft: draftMode, doc_theme: docThemePack
+    })
+  });
+  const data = await res.json();
+  docAst = data.document;
+  pages = data.pages || [];
+  diagnostics = data.diagnostics || [];
+  outline = data.outline || [];
+  labels = data.labels || [];
+  inlineNotes = data.inline_notes || [];
+  bibEntries = data.bib_entries || [];
+  stats = data.stats || stats;
+
+  const ms = (performance.now() - t0).toFixed(1);
+  document.getElementById("statusMetrics").textContent =
+    `${stats.words} words · ${stats.equations} eq · ${stats.figures} fig · ${ms} ms`;
+
+  renderDiagnostics();
+  renderPreview();
+  if (mode === "visual") renderVisualEditor();
+  if (activePanel === "outline" || activePanel === "bib" || activePanel === "review") renderSidebar();
+};
+
+// Ctrl+Click on Preview SVG text -> jump to matching text in Code editor (SyncTeX-style)
+document.getElementById("previewCanvas").addEventListener("click", (e) => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  const t = e.target.closest("text");
+  if (!t || !t.textContent) return;
+  const needle = t.textContent.trim().slice(0, 28);
+  const lines = sourceTex.split("\n");
+  const idx = lines.findIndex(l => l.includes(needle));
+  if (idx >= 0) jumpToLine(idx + 1);
+});
+
+// Autosave & Crash Recovery
+function scheduleRecoverySave() {
+  clearTimeout(recoveryTimer);
+  recoveryTimer = setTimeout(() => {
+    localStorage.setItem("of_recovery_tex", sourceTex);
+    apiFetch("/api/recovery", { method: "POST", body: sourceTex }).catch(() => {});
+  }, 1500);
+}
+codeEditorEl.addEventListener("input", () => {
+  if (smartTypo) {
+    const pos = codeEditorEl.selectionStart;
+    const before = codeEditorEl.value.slice(0, pos);
+    let rep = null;
+    if (before.endsWith(" \\cite{")) rep = [" \\cite{", "~\\cite{"];
+    else if (before.endsWith("---")) rep = ["---", "—"];
+    if (rep) {
+      const nval = before.slice(0, -rep[0].length) + rep[1] + codeEditorEl.value.slice(pos);
+      const npos = pos - rep[0].length + rep[1].length;
+      codeEditorEl.value = nval;
+      codeEditorEl.setSelectionRange(npos, npos);
+      sourceTex = nval;
+      updateCodeDecorations();
+    }
+  }
+  scheduleRecoverySave();
+});
+
+async function checkCrashRecovery() {
+  let rec = localStorage.getItem("of_recovery_tex") || "";
+  try {
+    const r = await apiFetch("/api/recovery");
+    if (r.ok) { const d = await r.json(); if (d.source) rec = d.source; }
+  } catch {}
+  if (rec && rec.trim().length > 20 && rec.trim() !== sourceTex.trim()) {
+    const bar = document.getElementById("recoveryBanner");
+    bar.classList.add("open");
+    document.getElementById("btnRecoverDraft").onclick = () => {
+      sourceTex = rec; setCodeValue(sourceTex); refreshFromSource(); bar.classList.remove("open");
+    };
+    document.getElementById("btnDismissRecovery").onclick = () => {
+      localStorage.removeItem("of_recovery_tex"); bar.classList.remove("open");
+    };
+  }
+}
+setTimeout(checkCrashRecovery, 600);
+
+// Smart Paste (Markdown pipe table, CSV/TSV, or HTML table)
+function parseTabularClipboard(text, htmlText) {
+  if (htmlText && htmlText.includes("<table")) {
+    const doc = new DOMParser().parseFromString(htmlText, "text/html");
+    const rows = Array.from(doc.querySelectorAll("tr")).map(tr =>
+      Array.from(tr.querySelectorAll("th,td")).map(td => td.textContent.trim())
+    ).filter(r => r.length >= 2);
+    if (rows.length >= 2) return rows;
+  }
+  const lines = text.trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) return null;
+  if (lines[0].includes("|") && lines[1].includes("|")) {
+    const rows = lines.filter(l => !/^\|?[\s:-]+\|[\s|:-]+$/.test(l))
+      .map(l => l.replace(/^\||\|$/g, "").split("|").map(c => c.trim()));
+    if (rows.length >= 2 && rows[0].length >= 2) return rows;
+  }
+  const sep = lines[0].includes("\t") ? "\t" : (lines[0].includes(",") ? "," : null);
+  if (sep) {
+    const rows = lines.map(l => l.split(sep).map(c => c.trim()));
+    if (rows.length >= 2 && rows[0].length >= 2 && rows.every(r => r.length === rows[0].length)) return rows;
+  }
+  return null;
+}
+
+codeEditorEl.addEventListener("paste", (e) => {
+  const text = e.clipboardData?.getData("text/plain") || "";
+  const htmlText = e.clipboardData?.getData("text/html") || "";
+  const rows = parseTabularClipboard(text, htmlText);
+  if (rows) {
+    pendingPasteRows = rows;
+    document.getElementById("smartPasteMsg").textContent = `Detected ${rows.length}×${rows[0].length} table on paste:`;
+    document.getElementById("smartPasteBanner").classList.add("open");
+  }
+});
+
+document.getElementById("btnPasteTabular").onclick = () => {
+  if (!pendingPasteRows) return;
+  const cols = "l".repeat(pendingPasteRows[0].length);
+  const body = pendingPasteRows.map(r => "        " + r.join(" & ") + " \\\\").join("\n");
+  insertAtCursor(`\n\\begin{table}[htbp]\n    \\centering\n    \\begin{tabular}{${cols}}\n${body}\n    \\end{tabular}\n    \\caption{Imported table}\n\\end{table}\n`);
+  document.getElementById("smartPasteBanner").classList.remove("open");
+  pendingPasteRows = null;
+};
+document.getElementById("btnPasteChart").onclick = () => {
+  if (!pendingPasteRows) return;
+  const pts = pendingPasteRows.slice(1).map((r, i) => `(${isNaN(Number(r[0])) ? i+1 : r[0]},${Number(r[1]) || 0})`).join(" ");
+  insertAtCursor(`\n\\begin{figure}[htbp]\n    \\centering\n    \\begin{tikzpicture}\n        \\begin{axis}[title={Imported Plot}, xlabel={${pendingPasteRows[0][0]}}, ylabel={${pendingPasteRows[0][1]}}, grid=major]\n            \\addplot[color=blue,mark=*] coordinates { ${pts} };\n        \\end{axis}\n    \\end{tikzpicture}\n\\end{figure}\n`);
+  document.getElementById("smartPasteBanner").classList.remove("open");
+  pendingPasteRows = null;
+};
+document.getElementById("btnPasteDismiss").onclick = () => {
+  document.getElementById("smartPasteBanner").classList.remove("open");
+  pendingPasteRows = null;
+};
+
+// One-Click Image Drop & Upload
+document.getElementById("btnInsertImage").onclick = () => document.getElementById("hiddenImagePicker").click();
+document.getElementById("hiddenImagePicker").onchange = (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onloadend = async () => {
+    const b64 = String(reader.result || "").split(",")[1] || "";
+    const res = await apiFetch("/api/upload-image", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: file.name, base64: b64 })
+    });
+    const out = res.ok ? await res.json() : { source: file.name };
+    const snippet = `\n\\begin{figure}[htbp]\n    \\centering\n    \\includegraphics[width=0.75\\textwidth]{${out.source}}\n    \\caption{${file.name}}\n\\end{figure}\n`;
+    insertAtCursor(snippet);
+  };
+  reader.readAsDataURL(file);
+};
+
+// Reference Drawer close
+document.getElementById("btnCloseRefDrawer").onclick = () => {
+  document.getElementById("refDrawer").classList.remove("open");
+};
+async function openInRefDrawer(name) {
+  const r = await apiFetch("/api/file?name=" + encodeURIComponent(name));
+  if (!r.ok) return;
+  const d = await r.json();
+  document.getElementById("refDrawerTitle").textContent = "Reference: " + name + " (Read-Only)";
+  document.getElementById("refDrawerBody").textContent = d.source;
+  document.getElementById("refDrawer").classList.add("open");
+}
+
+// Enhance Sidebar with: Appearance panel, Offline Library file ops, DOI/arXiv BibTeX Fetcher, Inline % NOTE annotations
+const _origRenderSidebar = renderSidebar;
+renderSidebar = function() {
+  if (activePanel === "appearance") {
+    document.getElementById("sbTitle").textContent = "Themes & Layout";
+    const body = document.getElementById("sbBody");
+    body.innerHTML = "";
+
+    const mkSec = (t) => { const d = document.createElement("div"); d.className = "sb-section-title"; d.textContent = t; body.appendChild(d); };
+
+    mkSec("UI Chrome Theme");
+    const themeSel = document.createElement("select");
+    [["light","Light Studio"],["dark","Dark Studio"],["amoled","AMOLED Pure Black"],["eink","E-Ink High Contrast"],["nord","Nord"],["gruvbox","Gruvbox"],["solarized","Solarized Dark"],["catppuccin","Catppuccin Mocha"]].forEach(([v,l]) => {
+      const o = document.createElement("option"); o.value = v; o.textContent = l;
+      if (document.documentElement.getAttribute("data-theme") === v) o.selected = true;
+      themeSel.appendChild(o);
+    });
+    themeSel.onchange = () => applyTheme(themeSel.value);
+    body.appendChild(themeSel);
+
+    mkSec("Preview Paper Tint (UI Only)");
+    const ptRow = document.createElement("div"); ptRow.style.cssText = "display:flex;gap:5px;";
+    [["white","White"],["sepia","Sepia"],["softgray","Soft Gray"]].forEach(([v,l]) => {
+      const b = document.createElement("button");
+      b.className = "btn btn-sm" + (paperTint === v ? " btn-primary" : "");
+      b.textContent = l;
+      b.onclick = () => { applyPaperTint(v); renderSidebar(); };
+      ptRow.appendChild(b);
+    });
+    body.appendChild(ptRow);
+
+    mkSec("Document Theme Pack (PDF + Preview)");
+    const dtSel = document.createElement("select");
+    [["minimal","Minimal Monochrome"],["academic-blue","Academic Blue"],["warm-editorial","Warm Editorial"],["corporate-slate","Corporate Slate"]].forEach(([v,l]) => {
+      const o = document.createElement("option"); o.value = v; o.textContent = l;
+      if (docThemePack === v) o.selected = true;
+      dtSel.appendChild(o);
+    });
+    dtSel.onchange = () => { docThemePack = dtSel.value; localStorage.setItem("of_doc_theme", docThemePack); refreshFromSource(); };
+    body.appendChild(dtSel);
+
+    mkSec("Accent & Syntax Colors");
+    const accRow = document.createElement("div"); accRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;";
+    accRow.innerHTML = '<span>Global Accent</span>';
+    const accIn = document.createElement("input"); accIn.type = "color"; accIn.value = localStorage.getItem("of_accent") || "#4f46e5";
+    accIn.oninput = () => { localStorage.setItem("of_accent", accIn.value); document.documentElement.style.setProperty("--accent", accIn.value); };
+    accRow.appendChild(accIn);
+    body.appendChild(accRow);
+
+    mkSec("Editor & PDF Typography");
+    const fontRow = document.createElement("div"); fontRow.style.cssText = "display:flex;gap:5px;";
+    [["mono","Mono"],["sans","Sans"],["serif","Serif"]].forEach(([v,l]) => {
+      const b = document.createElement("button"); b.className = "btn btn-sm"; b.textContent = l;
+      b.onclick = () => { localStorage.setItem("of_ed_font", v); applyEditorTypography(); };
+      fontRow.appendChild(b);
+    });
+    body.appendChild(fontRow);
+
+    const szRow = document.createElement("div"); szRow.style.cssText = "display:flex;align-items:center;gap:6px;";
+    szRow.innerHTML = '<span style="font-size:11.5px;">Editor px</span>';
+    const szIn = document.createElement("input"); szIn.type = "range"; szIn.min = "11"; szIn.max = "20"; szIn.value = localStorage.getItem("of_ed_size") || "13";
+    szIn.oninput = () => { localStorage.setItem("of_ed_size", szIn.value); applyEditorTypography(); };
+    szRow.appendChild(szIn);
+    body.appendChild(szRow);
+
+    const pdfRow = document.createElement("div"); pdfRow.style.cssText = "display:flex;gap:5px;";
+    [["Compact",40],["Standard",64],["Wide",84]].forEach(([l,m]) => {
+      const b = document.createElement("button");
+      b.className = "btn btn-sm" + (pdfMarginPt === m ? " btn-primary" : "");
+      b.textContent = l;
+      b.onclick = () => { pdfMarginPt = m; localStorage.setItem("of_pdf_margin", m); refreshFromSource(); renderSidebar(); };
+      pdfRow.appendChild(b);
+    });
+    body.appendChild(pdfRow);
+
+    mkSec("Layout & Ergonomics");
+    const mkToggle = (label, active, fn) => {
+      const b = document.createElement("button");
+      b.className = "btn btn-sm" + (active ? " btn-primary" : "");
+      b.textContent = label + (active ? ": ON" : ": Off");
+      b.onclick = () => { fn(); renderSidebar(); };
+      body.appendChild(b);
+    };
+    mkToggle("Swap Preview Side", document.querySelector(".workspace").classList.contains("swapped"), () => {
+      document.querySelector(".workspace").classList.toggle("swapped");
+    });
+    mkToggle("Smart Typography", smartTypo, () => {
+      smartTypo = !smartTypo; localStorage.setItem("of_smart_typo", smartTypo ? "1" : "0");
+    });
+    mkToggle("OS Spellcheck", localStorage.getItem("of_spell") === "1", () => {
+      const nxt = localStorage.getItem("of_spell") === "1" ? "0" : "1";
+      localStorage.setItem("of_spell", nxt); applyEditorTypography();
+    });
+    mkToggle("Mobile Math Keyboard", localStorage.getItem("of_hide_mkr") !== "1", () => {
+      const nxt = localStorage.getItem("of_hide_mkr") === "1" ? "0" : "1";
+      localStorage.setItem("of_hide_mkr", nxt); renderMobileKbdRow();
+    });
+    return;
+  }
+
+  _origRenderSidebar();
+  const body = document.getElementById("sbBody");
+
+  // Enhance Files panel with Offline Library Actions + Dual-Document Reference open
+  if (activePanel === "files") {
+    const bar = document.createElement("div");
+    bar.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;";
+    const newBtn = document.createElement("button"); newBtn.className = "btn btn-primary btn-sm"; newBtn.textContent = "+ New .tex";
+    newBtn.onclick = async () => {
+      const name = prompt("New file name (e.g. paper.tex):", "paper.tex");
+      if (!name) return;
+      const r = await apiFetch("/api/file-op", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "create", name }) });
+      if (r.ok) { projectFiles = await r.json(); await openProjectFile(name); }
+    };
+    const refBtn = document.createElement("button"); refBtn.className = "btn btn-sm"; refBtn.textContent = "Open Ref Split";
+    refBtn.onclick = () => {
+      const name = prompt("File to open in read-only Reference Split:", projectFiles[0] || "references.bib");
+      if (name) openInRefDrawer(name);
+    };
+    bar.append(newBtn, refBtn);
+    body.prepend(bar);
+  }
+
+  // Enhance Review panel with inline % NOTE: annotations
+  if (activePanel === "review" && inlineNotes.length > 0) {
+    const t = document.createElement("div"); t.className = "sb-section-title"; t.textContent = "Inline % NOTE Annotations (Stripped from PDF)";
+    body.appendChild(t);
+    inlineNotes.forEach(n => {
+      const c = document.createElement("div"); c.className = "mini-card";
+      c.innerHTML = `<div class="mini-card-head"><strong>% NOTE</strong><span class="pill-tag">L${n.line}</span></div><div style="font-size:12px;">${escapeHtml(n.text)}</div>`;
+      c.style.cursor = "pointer";
+      c.onclick = () => jumpToLine(n.line);
+      body.appendChild(c);
+    });
+  }
+
+  // Enhance Bibliography panel with Client-Side DOI / arXiv Fetcher
+  if (activePanel === "bib") {
+    const card = document.createElement("div"); card.className = "mini-card";
+    card.innerHTML = `<div class="mini-card-head"><strong>DOI / arXiv Auto-Fetch</strong><span class="pill-tag">Online</span></div>`;
+    const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "10.1038/... or arXiv:2303.08774"; inp.style.padding = "5px 7px";
+    const btn = document.createElement("button"); btn.className = "btn btn-primary btn-sm"; btn.textContent = "Fetch BibTeX";
+    btn.onclick = async () => {
+      const q = inp.value.trim(); if (!q) return;
+      btn.textContent = "Fetching...";
+      try {
+        let entry = null;
+        if (q.toLowerCase().includes("arxiv") || /^\d{4}\.\d{4,5}/.test(q)) {
+          const id = q.replace(/^.*arxiv[:/]/i, "").trim();
+          const xml = await (await fetch(`https://export.arxiv.org/api/query?id_list=${encodeURIComponent(id)}`)).text();
+          const doc = new DOMParser().parseFromString(xml, "text/xml");
+          const title = doc.querySelector("entry > title")?.textContent?.trim().replace(/\s+/g, " ") || id;
+          const authors = Array.from(doc.querySelectorAll("entry > author > name")).map(n => n.textContent.trim()).join(" and ");
+          const year = (doc.querySelector("entry > published")?.textContent || "2026").slice(0, 4);
+          entry = { entry_type: "misc", key: "arxiv" + id.replace(/\W/g, ""), title, author: authors, year };
+        } else {
+          const doi = q.replace(/^https?:\/\/(dx\.)?doi\.org\//i, "").trim();
+          const data = await (await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`)).json();
+          const m = data.message || {};
+          const title = (m.title && m.title[0]) || doi;
+          const authors = (m.author || []).map(a => `${a.family || ""}, ${a.given || ""}`).join(" and ");
+          const year = String(m.published?.["date-parts"]?.[0]?.[0] || "2026");
+          const key = ((m.author?.[0]?.family || "ref").toLowerCase().replace(/\W/g, "") + year);
+          entry = { entry_type: "article", key, title, author: authors, year };
+        }
+        if (entry) {
+          const r = await apiFetch("/api/bib", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) });
+          if (r.ok) bibEntries = await r.json();
+          if (!bibEntries.some(b => b.key === entry.key)) bibEntries.push(entry);
+          inp.value = "";
+          renderSidebar();
+        }
+      } catch {
+        alert("Could not fetch metadata (check internet connection or DOI/arXiv ID).");
+      } finally { btn.textContent = "Fetch BibTeX"; }
+    };
+    card.append(inp, btn);
+    body.prepend(card);
+  }
+};
+
+// Enhance Chart Editor with Colorblind-Safe Scientific Palettes
+const _origBuildChart = buildChartWidget;
+buildChartWidget = function(container, chart) {
+  const palRow = document.createElement("div");
+  palRow.style.cssText = "display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:6px;";
+  const lbl = document.createElement("span"); lbl.style.cssText = "font-size:11px;color:var(--fg-muted);"; lbl.textContent = "Palette:";
+  palRow.appendChild(lbl);
+  Object.entries(SCI_PALETTES).forEach(([name, rgbList]) => {
+    const b = document.createElement("button"); b.className = "btn btn-sm"; b.textContent = name;
+    b.onclick = () => {
+      chart.series.forEach((s, i) => { s.color = { Custom: rgbList[i % rgbList.length] }; });
+      syncAstToServer();
+    };
+    palRow.appendChild(b);
+  });
+  container.appendChild(palRow);
+  _origBuildChart(container, chart);
+};
+
+// Enhance Drawing Widget with Full Hex Color Picker, Document Palette, Grid Styles, Snap, Z-Order
+const _origBuildDrawing = buildDrawingWidget;
+buildDrawingWidget = function(container, drawing) {
+  const extraBar = document.createElement("div");
+  extraBar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;";
+  const hexIn = document.createElement("input"); hexIn.type = "color"; hexIn.value = "#4f46e5"; hexIn.title = "Custom Hex Color (emits \\definecolor)";
+  const applyHex = document.createElement("button"); applyHex.className = "btn btn-sm"; applyHex.textContent = "Tint Last";
+  applyHex.onclick = () => {
+    if (!drawing.shapes.length) return;
+    const s = drawing.shapes[drawing.shapes.length - 1];
+    s[Object.keys(s)[0]].color = hexToDrawColor(hexIn.value);
+    if (!docPalette.includes(hexIn.value)) docPalette.unshift(hexIn.value);
+    docPalette = docPalette.slice(0, 8);
+    renderVisualEditor(); syncAstToServer();
+  };
+  const frontBtn = document.createElement("button"); frontBtn.className = "btn btn-sm"; frontBtn.textContent = "Bring Front";
+  frontBtn.onclick = () => { if (drawing.shapes.length > 1) { drawing.shapes.push(drawing.shapes.shift()); renderVisualEditor(); syncAstToServer(); } };
+  const alignBtn = document.createElement("button"); alignBtn.className = "btn btn-sm"; alignBtn.textContent = "Align Left";
+  alignBtn.onclick = () => {
+    drawing.shapes.forEach(s => {
+      const k = Object.keys(s)[0], v = s[k];
+      if (k === "Rect") { const w = v.x2 - v.x1; v.x1 = 0.8; v.x2 = 0.8 + w; }
+      if (k === "Circle") { v.cx = 0.8 + v.r; }
+    });
+    renderVisualEditor(); syncAstToServer();
+  };
+  extraBar.append(hexIn, applyHex, frontBtn, alignBtn);
+  docPalette.forEach(hex => {
+    const sw = document.createElement("span");
+    sw.className = "palette-swatch"; sw.style.background = hex; sw.title = hex;
+    sw.onclick = () => { hexIn.value = hex; applyHex.click(); };
+    extraBar.appendChild(sw);
+  });
+  container.appendChild(extraBar);
+  _origBuildDrawing(container, drawing);
+};
+
+init();
+</script>
+</body>
+</html>
